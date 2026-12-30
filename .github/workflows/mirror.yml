@@ -10,28 +10,27 @@ on:
         description: GitHub-hosted Linux runner
         type: choice
         options:
+          - ubuntu-slim
           - ubuntu-24.04-arm
           - ubuntu-latest
-        default: ubuntu-24.04-arm
+        default: ubuntu-slim
   schedule:
     - cron: '13,43 * * * *'
 
 permissions: {}
-concurrency:
-  group: junfoot-pages
-  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   mirror:
     if: github.ref == 'refs/heads/main'
-    runs-on: ${{ inputs.runner || 'ubuntu-24.04-arm' }}
-    timeout-minutes: 20
+    runs-on: ${{ inputs.runner || 'ubuntu-slim' }}
+    timeout-minutes: 14
     outputs:
       changed: ${{ steps.snapshot.outputs.changed }}
+      digest: ${{ steps.snapshot.outputs.digest }}
     steps:
       - id: snapshot
         name: Verify the complete public release before staging
-        shell: python
+        shell: python3 {0}
         run: |
           import concurrent.futures, hashlib, http.client, json, os, pathlib, re, threading, time
           from urllib.parse import urlsplit
@@ -126,6 +125,8 @@ jobs:
               changed = mirror(pathlib.Path('public'), backup, force)
               with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
                   print('changed=' + str(changed).lower(), file=output)
+                  if changed:
+                      print('digest=' + hashlib.sha256((pathlib.Path('public') / INDEX).read_bytes()).hexdigest(), file=output)
       - if: steps.snapshot.outputs.changed == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
@@ -135,7 +136,10 @@ jobs:
   deploy:
     needs: mirror
     if: needs.mirror.outputs.changed == 'true'
-    runs-on: ${{ inputs.runner || 'ubuntu-24.04-arm' }}
+    runs-on: ${{ inputs.runner || 'ubuntu-slim' }}
+    concurrency:
+      group: junfoot-pages-release
+      cancel-in-progress: false
     timeout-minutes: 10
     permissions:
       contents: read
@@ -145,6 +149,13 @@ jobs:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
+      - name: Refuse a stale artifact after queueing
+        env:
+          RELEASE_DIGEST: ${{ needs.mirror.outputs.digest }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 45 --retry 2 https://junfoot.gicp.fun/junfoot-release.json -o current.json
+          echo "$RELEASE_DIGEST  current.json" | sha256sum --check -
       - name: Deploy verified release
         id: publish
         uses: actions/deploy-pages@v4
