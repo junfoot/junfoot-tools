@@ -5,18 +5,26 @@ on:
     branches: [main]
     paths: ['.github/workflows/mirror.yml']
   workflow_dispatch:
+    inputs:
+      runner:
+        description: GitHub-hosted Linux runner
+        type: choice
+        options:
+          - ubuntu-24.04-arm
+          - ubuntu-latest
+        default: ubuntu-24.04-arm
   schedule:
     - cron: '13,43 * * * *'
 
 permissions: {}
 concurrency:
   group: junfoot-pages
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   mirror:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner || 'ubuntu-24.04-arm' }}
     timeout-minutes: 20
     outputs:
       changed: ${{ steps.snapshot.outputs.changed }}
@@ -127,7 +135,7 @@ jobs:
   deploy:
     needs: mirror
     if: needs.mirror.outputs.changed == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner || 'ubuntu-24.04-arm' }}
     timeout-minutes: 10
     permissions:
       contents: read
