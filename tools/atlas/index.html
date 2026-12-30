@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html data-junfoot="atlas" lang="zh-CN">
+<head>
+<meta charset="UTF-8"><script>// Detect script and stylesheet failures before declaring the frame ready.
+window.addEventListener('error', event => {
+  if (document.readyState !== 'complete' && (event.target === window || ['SCRIPT','LINK'].includes(event.target.tagName))) {
+    window.__junfootLoadFailed = true
+  }
+}, true)
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173a3a">
+<title>鸦片战争时空地图 · 天朝的崩溃</title>
+
+
+<link rel="stylesheet" href="./style.css?v=0db48560f0ab">
+<meta name="description" content="沿时间轴查阅 732 条事件，对照茅海建《天朝的崩溃》原文、注释和图表。">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="junfoot 的工具箱">
+<meta property="og:title" content="鸦片战争时空地图 · junfoot的工具箱">
+<meta property="og:description" content="沿时间轴查阅 732 条事件，对照茅海建《天朝的崩溃》原文、注释和图表。">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="鸦片战争时空地图 · junfoot的工具箱">
+<meta name="twitter:description" content="沿时间轴查阅 732 条事件，对照茅海建《天朝的崩溃》原文、注释和图表。">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHJlY3Qgd2lkdGg9IjM2IiBoZWlnaHQ9IjM2IiByeD0iOSIgZmlsbD0iIzEwMmEyNyIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZGM3OSIgc3Ryb2tlLXdpZHRoPSIyIj48cmVjdCB4PSI2IiB5PSI2IiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIHJ4PSIyLjUiLz48Y2lyY2xlIGN4PSIyNSIgY3k9IjExIiByPSI1Ii8+PHJlY3QgeD0iNiIgeT0iMjAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIuNSIvPjxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMi41Ii8+PC9nPjwvc3ZnPg0K">
+</head><body>
+
+<header>
+<button class="brand" id="home" title="回到战争全图"><svg class="emblem" viewBox="0 0 52 52" fill="none" stroke="currentColor"><circle cx="26" cy="26" r="24"/><path stroke-width="1.3" d="M26 7v29M14 18v16M37 15v18M8 33q17 4 36-2l-6 7H14zM11 41q5-2 10 0t10 0 9 0"/><path fill="currentColor" stroke="none" d="M24 10Q16 17 18 30L24 32ZM28 13Q35 17 35 29L28 31ZM12 20L8 31L13 32ZM39 17L44 29L38 30Z"/><path stroke="#183b38" d="M18 21l6-2m-6 7 6-2m4-5 7 3m-7 2 7 3"/></svg><div><h1>鸦片战争时空地图</h1><small>茅海建《天朝的崩溃》阅读地图</small></div></button>
+
+<nav aria-label="地图工具">
+<button id="galleryBtn" aria-label="战役与图表" title="战役与图表"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg><span class="lbl">战役与图表</span></button>
+<button id="searchBtn" aria-label="检索事件"><i data-icon="search"></i><span class="lbl">事件检索</span></button>
+<button id="notesBtn" aria-label="专题导读"><i data-icon="notes"></i><span class="lbl">专题导读</span></button>
+<button id="bookBtn" aria-label="查阅原书"><i data-icon="book"></i><span class="lbl" id="bookLabel">原书查阅</span></button>
+<button id="helpBtn" aria-label="读图说明" class="plain"><i data-icon="info"></i><span class="lbl">读图说明</span></button></nav></header>
+
+<main><section id="stage" aria-label="可拖动和缩放的战争地图"><canvas id="sea" tabindex="0" aria-label="交互地图。可使用事件检索按地点浏览，左右键切换事件。"></canvas>
+<div class="tools">
+<select id="view" aria-label="选择地图区域"></select>
+<button id="follow" title="让地图随事件移动"><i data-icon="target"></i><span>跟随<span class="word">事件</span></span></button>
+<button id="overview" title="退出筛选并返回全局" aria-label="返回战局总览"><i data-icon="home"></i><span class="word">全览</span></button>
+<button id="expandMap" title="收起解读，放大地图" aria-label="专注地图" aria-controls="side" aria-pressed="false"><i data-icon="expand"></i><span class="word">大图</span></button>
+<button id="readDetail" title="放大当前解读" aria-controls="side"><i data-icon="read"></i>解读</button></div>
+<div id="scaleBtns">
+<button id="plus" aria-label="放大">+</button>
+<button id="minus" aria-label="缩小">−</button>
+<button id="focus" title="定位当前事件" aria-label="定位当前事件"><i data-icon="loc"></i></button></div>
+<div class="mapbottom"><div id="legend" class="key"></div>
+<button id="legendOpen" aria-expanded="false" aria-controls="legend">图例与路线</button></div><div class="carton" id="scale"></div><div id="hover" hidden></div></section>
+
+<aside id="side" aria-label="事件解读" tabindex="0">
+<div id="readingBar" hidden><button id="backToMap"><i data-icon="home"></i>返回地图</button><span>事件解读</span></div>
+<div id="detail"></div></aside></main>
+<div class="srOnly" id="mapStatus" role="status" aria-atomic="true"></div>
+
+<footer><div class="playcol"><div class="ctl">
+<button id="prev" aria-label="上一事件" title="上一事件"><i data-icon="prev"></i></button>
+<button id="play" aria-label="播放"></button>
+<button id="next" aria-label="下一事件" title="下一事件"><i data-icon="next"></i></button>
+<select id="speed" aria-label="播放速度"><option value="14000">慢速</option><option value="8500" selected>常速</option><option value="4000">快速</option><option value="1800">速览</option></select></div><div class="dual">
+<button id="full">全部事件</button>
+<button id="brief">只看主线</button></div></div>
+<div class="track"><div id="phases" class="phases" role="group" aria-label="阶段"></div><div class="ruler"><canvas id="ticks" aria-hidden="true"></canvas><input type="range" id="scrub" min="0" max="10000" value="0" aria-label="事件时间轴" step="1"><div id="when" hidden></div></div></div></footer>
+<div id="modal" class="scrim" hidden><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="drawerHead"><h2 id="modalTitle"></h2>
+<button class="close" id="close" aria-label="关闭"><i data-icon="close"></i></button></div><div id="top" class="dtop"></div><div id="body" class="dbody" tabindex="0" role="region" aria-labelledby="modalTitle"></div></section></div>
+<script src="./DB.js?v=5acc1ae4a167"></script>
+<!--atlas-offline-->
+<script src="./original.js?v=15737532fd02"></script>
+<script src="./app.js?v=d768bde4ab79"></script>
+</body>
+</html>

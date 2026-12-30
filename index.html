@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102a27">
+  
+  <link rel="icon" href="./favicon.svg?v=3cdc5da2b736">
+  <link rel="stylesheet" href="./shell/main.css?v=13dffb5f9bb2">
+  <title>junfoot的工具箱</title>
+<meta name="description" content="跟练体态课、练习口琴与调音、查看鸦片战争时空地图、阅读毛选七卷。支持下载完整离线版。">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="junfoot 的工具箱">
+<meta property="og:title" content="junfoot 的工具箱">
+<meta property="og:description" content="跟练体态课、练习口琴与调音、查看鸦片战争时空地图、阅读毛选七卷。支持下载完整离线版。">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="junfoot 的工具箱">
+<meta name="twitter:description" content="跟练体态课、练习口琴与调音、查看鸦片战争时空地图、阅读毛选七卷。支持下载完整离线版。">
+</head>
+<body>
+  <header>
+    <h1>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="2" width="8" height="8" rx="2"/><circle cx="18" cy="6" r="4"/><rect x="14" y="14" width="8" height="8" rx="2"/><rect x="2" y="14" width="8" height="8" rx="2"/></svg>
+      <span>junfoot<span class="suffix">的工具箱</span></span>
+    </h1>
+    <nav aria-label="切换工具"><a href="#posture" tabindex="0" title="学习 43 个动作，选择日常课与专项课，结合人体图谱、动作分解和原理课练习。" aria-label="奶龙身体训练学院" data-short="训练学院"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx='12' cy='4' r='2'/><path d='M3 7l9 3 9-3M12 10v4l-5 7m5-7 5 7'/></svg><span>奶龙身体训练学院</span></a>
+<a href="#tuner" tabindex="0" title="练习口琴压音或通用单音调音，查看音名、频率与音分曲线。可先试用无录音演示。" aria-label="音迹调音器" data-short="调音器"><svg aria-hidden="true" viewBox="0 0 24 24"><path d='M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4'/></svg><span>音迹调音器</span></a>
+<a href="#atlas" tabindex="0" title="沿时间轴查阅 732 条事件，对照茅海建《天朝的崩溃》原文、注释和图表。" aria-label="鸦片战争时空地图" data-short="战争地图"><svg aria-hidden="true" viewBox="0 0 24 24"><path d='M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17'/></svg><span>鸦片战争时空地图</span></a>
+<a href="#maoxuan" tabindex="0" title="按卷阅读 388 篇文章，查看注释、图录与年表，检索原文并定位到段落。" aria-label="毛选七卷" data-short="毛选"><svg aria-hidden="true" viewBox="0 0 24 24"><path d='M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20'/></svg><span>毛选七卷</span></a></nav>
+    <div class="actions">
+      <a id="offline" href="./downloads/junfootTools.html" download="junfootTools.html" aria-label="下载整个工具箱离线版" title="下载整个工具箱">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        <span><span class="verb">下载</span>离线版</span><small id="bytes"></small>
+      </a>
+      <button type="button" id="settings" aria-label="使用说明与本机数据" title="使用说明与本机数据" aria-haspopup="dialog">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h7m5 0h6M3 12h2m5 0h11M3 18h11m5 0h2"/><circle cx="12.5" cy="6" r="2.5"/><circle cx="7.5" cy="12" r="2.5"/><circle cx="16.5" cy="18" r="2.5"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="stage">
+    <noscript>工具箱需要 JavaScript 才能运行。请在支持脚本的浏览器中打开。</noscript>
+    <section id="loading" role="status" hidden></section>
+    <section id="failure" role="alert" hidden>
+      <h2>工具暂时无法打开</h2>
+      <p></p>
+      <button type="button" id="retry">重新加载</button>
+      <a id="standalone" target="_blank" rel="noopener">单独打开</a>
+    </section>
+  </main>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+  <dialog id="preferences" aria-labelledby="settingsTitle">
+    <form method="dialog">
+      <h2 id="settingsTitle">工具箱设置</h2>
+      <button id="closeSettings" type="submit" aria-label="关闭设置" autofocus>×</button>
+    </form>
+    <div class="content">
+      <h3>本机数据</h3>
+      <p>课程、收藏、练习记录、阅读位置和排版偏好保留在本机，直到你或浏览器清除。共用设备上可在离开前清除。</p>
+      <div id="manage">
+        <label for="scope">清除范围</label>
+        <select id="scope">
+          <option value="posture">训练学院记录和偏好</option>
+          <option value="maoxuan">阅读进度和排版</option>
+          <option value="all">以上全部本机数据</option>
+        </select>
+        <button id="reviewClear" type="button">清除…</button>
+      </div>
+      <div id="confirmClear" hidden>
+        <p id="clearWarning"></p>
+        <div><button id="cancelClear" type="button">取消</button><button type="button" id="erase">确认清除</button></div>
+      </div>
+      <p id="dataStatus" role="status"></p>
+      <details><summary>下载与离线使用</summary><p id="offlineHelp"></p></details>
+      <details><summary>在地图中阅读原书</summary><p>《天朝的崩溃：鸦片战争再研究》已随地图收录。在「鸦片战争时空地图」中打开「原书查阅」，即可按章节阅读、检索原文、查看图表和注释。</p></details>
+      <details><summary>麦克风与隐私</summary><p>调音器只在你主动开启后使用麦克风。声音在本机分析，不保存录音。离开调音器后停止监听。</p></details>
+    </div>
+  </dialog>
+  <script id="catalog" type="application/json">{"offline":false,"downloadBytes":40516644,"tools":[{"id":"posture","name":"奶龙身体训练学院","shortName":"训练学院","icon":"move","description":"学习 43 个动作，选择日常课与专项课，结合人体图谱、动作分解和原理课练习。","category":"运动","path":"tools/posture/index.html","version":"2.0.0","permissions":["fullscreen","screen-wake-lock"],"offline":true,"enabled":true,"order":10,"keywords":["奶龙体态课","跟练","体态","训练","健身"],"ready":"#model"},{"id":"tuner","name":"音迹调音器","shortName":"调音器","icon":"wave","description":"练习口琴压音或通用单音调音，查看音名、频率与音分曲线。可先试用无录音演示。","category":"音频","path":"tools/tuner/index.html","version":"1.2.0","permissions":["microphone"],"offline":true,"enabled":true,"order":20,"keywords":["音高","口琴"],"ready":"#start"},{"id":"atlas","name":"鸦片战争时空地图","shortName":"战争地图","icon":"map","description":"沿时间轴查阅 732 条事件，对照茅海建《天朝的崩溃》原文、注释和图表。","category":"历史","path":"tools/atlas/index.html","version":"1.3.0","permissions":[],"offline":true,"enabled":true,"order":30,"keywords":["地图","历史"],"ready":"#detail:not(:empty)"},{"id":"maoxuan","name":"毛选七卷","shortName":"毛选","icon":"book","description":"按卷阅读 388 篇文章，查看注释、图录与年表，检索原文并定位到段落。","category":"阅读","path":"tools/maoxuan/index.html","version":"1.2.0","permissions":[],"offline":true,"enabled":true,"order":40,"keywords":["书架","阅读"],"ready":"#vol option:nth-child(2), main [role=alert]"}]}</script>
+  
+  <script src="./shell/loader.js?v=9f80ee0aebb5"></script>
+  <script src="./shell/preferences.js?v=78d02a9653ba"></script>
+  <script src="./shell/main.js?v=4678f5c166a1"></script>
+</body>
+</html>

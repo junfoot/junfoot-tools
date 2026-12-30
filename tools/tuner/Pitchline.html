@@ -1,0 +1,685 @@
+<!doctype html>
+<html data-junfoot="tuner" lang="zh-CN">
+<head>
+  <meta charset="utf-8"><script>// Detect script and stylesheet failures before declaring the frame ready.
+window.addEventListener('error', event => {
+  if (document.readyState !== 'complete' && (event.target === window || ['SCRIPT','LINK'].includes(event.target.tagName))) {
+    window.__junfootLoadFailed = true
+  }
+}, true)
+</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0c1015">
+  <title>音迹调音器 · 口琴压音与通用调音</title>
+  <style>* { box-sizing: border-box }
+html { color-scheme: dark }
+body {
+  margin: 0;
+  background: #0c1015;
+  color: #f2f5fa;
+  font: 15px system-ui, "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+main { width: min(740px,94%); margin: 24px auto }
+header, .row, footer, h1 { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+header { position:relative; margin-bottom: 18px; flex-wrap: wrap }
+h1 { font-size: 22px; margin: 0 }
+small, footer, p, label { color: #a8b6c6; font-size: 13px }
+button, select, input {
+  background: #222c38;
+  border: 1px solid #34404e;
+  color: inherit;
+  border-radius: 11px;
+  padding: 10px;
+  font: inherit;
+  cursor: pointer;
+  min-height: 44px;
+}
+:focus-visible { outline: 3px solid #fadb77; outline-offset: 3px }
+button:hover:not(:disabled) { filter: brightness(1.22) }
+button:disabled { opacity: .48; cursor: default }
+input { width: 78px; padding: 6px; cursor: text; font-size: 16px }
+nav { display: flex; background: #161e28; padding: 5px; border-radius: 14px }
+nav button { flex: 1; border: none; background: none; color: #acbbca }
+button[aria-pressed="true"] { color: #79f4ce; background: #23443f; font-weight: 700 }
+nav button[aria-pressed="true"]::before { content:"✓"; margin-right:6px }
+article { margin: 16px 0; border-radius: 22px; background: linear-gradient(145deg,#18222d,#111820); padding: 20px; border: 1px solid #293441 }
+#opts, #info, footer { flex-wrap: wrap }
+#opts[hidden] { display: none }
+#opts select { padding: 6px; font-size: 16px }
+#face { text-align: center; margin: 15px auto; width:100% }
+#note { display: block; font-size: clamp(68px,12vw,94px); line-height: 1.18; letter-spacing: -3px }
+#freq { font: 20px monospace; color: #afc0d1 }
+#delta { font-size: 27px; color: #73f6cd; margin-top: 10px }
+canvas { width: 100%; height: 184px; display: block }
+#start { flex: 1; background: #79f4ce; color: #0b2722; font-weight: 700 }
+#hint { min-height: 22px; margin: 12px 0 0; text-align: center; line-height: 1.6 }
+footer a { color: #7ce7cc; display: inline-flex; align-items: center; min-height: 44px }
+details { line-height: 1.85; color: #b6c5d4; margin: 20px 0; font-size: 14px }
+summary { cursor: pointer; min-height: 44px }
+#status { color: #bdd2e0 }
+#status::before { content:''; display:inline-block; width:8px; height:8px; margin:0 6px 1px 0; border-radius:50%; background:#8c9faf }
+[data-signal="mic"] #status::before { background:#79f4ce; box-shadow:0 0 0 4px #79f4ce19 }
+[data-signal="demo"] #status::before, [data-signal="pending"] #status::before { background:#fad786 }
+#start[aria-pressed="true"], #quickStop { background:#ffc6b9; color:#4a1912; font-weight:bold }
+#quickStop { position:fixed; bottom:max(12px,env(safe-area-inset-bottom)); right:max(14px,env(safe-area-inset-right)); z-index:4; box-shadow:0 2px 14px #0007; padding-inline:24px }
+#refTip { position:fixed; bottom:max(8px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:max-content; max-width:92%; pointer-events:none; background:#ffe1a3; border-radius:8px; padding:8px 12px; color:#36271a; z-index:3; font-size:14px }
+input[aria-invalid="true"] { border-color:#ffe1a3 }
+#trace { min-width:0; margin:12px 0 10px }
+#trace .row { color:#ccdae6; font-size:14px; margin:0 0 6px }
+#meter { display:flex; align-items:center; justify-content:center; gap:10px; color:#b1c2d3; font-size:12px; margin-top:10px }
+#meter i { position:relative; width:min(200px,65%); background:linear-gradient(to right,#45596b 45%,#64d7b4 45% 55%,#45596b 55%); height:3px; border-radius:4px }
+#meter i::before { content:''; position:absolute; width:2px; height:13px; top:-5px; background:#b5ffed; left:50% }
+#meter.reading i::after { content:''; position:absolute; transform:translateX(-50%); left:var(--pitch); top:-4px; width:11px; height:11px; border-radius:50%; background:#8cf6db; box-shadow:0 0 0 3px #204644 }
+#actions { margin-top:8px }
+#hint { color:#c4d4df }
+button, summary { touch-action:manipulation }
+@media (min-width: 820px) and (min-height: 481px) {
+  main { width:min(1040px,94%); margin:clamp(12px,4vh,60px) auto }
+  header { margin-bottom:clamp(10px,2.2vh,28px) }
+  nav { max-width:460px; margin:0 auto }
+  article { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0,1.3fr); align-items:center; gap:12px 32px; padding:clamp(16px,2vw,32px) }
+  #opts, #actions, #hint { grid-column:1 / -1 }
+  #opts { justify-content:center; gap:16px }
+  #opts select, #lock { min-width:124px }
+  #face { grid-column:1; grid-row:2; margin:4px auto }
+  #info { grid-column:1; grid-row:3; justify-content:center }
+  #trace { grid-column:2; grid-row:2 / 4; background:#0a131c80; border:1px solid #293745; border-radius:16px; padding:16px 16px 8px; margin:6px 0 }
+  #graph { height:clamp(142px,24vh,270px) }
+  #note { font-size:clamp(60px,10vh,100px) }
+  #actions { width:min(620px,100%); margin:6px auto 0; gap:12px }
+  #actions button { min-height:48px; padding-inline:24px }
+  #hint { font-size:15px; margin:0 }
+  footer { font-size:14px }
+}
+@media (max-width: 500px) {
+  main { margin: 12px auto }
+  article { padding: 12px }
+  button { font-size: 14px }
+  header { margin-bottom: 12px }
+  h1 { gap: 5px }
+  canvas { height: clamp(113px, 24vh, 161px) }
+  #actions, #opts { gap: 4px }
+  #actions button, #opts button { padding-inline: 7px }
+}
+@media (max-width: 370px) {
+  h1 small { display: none }
+  #opts select { padding-inline: 3px }
+}
+@media (max-height: 770px) and (max-width:819px), (max-height: 560px) {
+  main { margin: 6px auto }
+  header { margin: 0 }
+  nav { padding: 2px }
+  article { margin: 6px 0; padding: 10px }
+  #actions { position: sticky; bottom: max(6px,env(safe-area-inset-bottom)); background: #111820; border-radius: 11px }
+  #hint { margin-top: 6px }
+  #face { margin-block: 2px }
+  #note { font-size: 48px }
+  #delta { font-size: 22px; margin-top: 0 }
+  canvas { height: 128px }
+  #trace { margin:4px auto }
+  #trace .row { display:none }
+  #meter { margin-top:2px }
+  #actions { margin-top:2px }
+}
+@media (max-height: 480px) and (min-width: 500px) {
+  main { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 6px }
+  nav { min-width: 0 }
+  article, footer, details { grid-column: 1 / -1 }
+  article { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(275px, 2.1fr); margin: 0; gap: 6px 12px; align-items: center }
+  #opts, #info, #actions { grid-column: 2; gap: 4px }
+  #opts { grid-row: 1 }
+  #info { grid-row: 2 }
+  #actions { grid-row: 3; position: static }
+  #face { grid-row: 1 / 4; grid-column: 1; min-width: 0 }
+  #trace, #hint { grid-column: 1 / -1 }
+  #trace { grid-row: 5; width:100% }
+  #hint { grid-row: 4; margin: 0 }
+  #note { font-size: 46px }
+  #delta { font-size: 20px }
+}
+@media (max-height: 480px) and (max-width: 700px) {
+  h1 small { display: none }
+  button, #opts select { padding-inline: 5px }
+}
+</style>
+<meta name="description" content="练习口琴压音或通用单音调音，查看音名、频率与音分曲线。可先试用无录音演示。">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="junfoot 的工具箱">
+<meta property="og:title" content="音迹调音器 · junfoot的工具箱">
+<meta property="og:description" content="练习口琴压音或通用单音调音，查看音名、频率与音分曲线。可先试用无录音演示。">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="音迹调音器 · junfoot的工具箱">
+<meta name="twitter:description" content="练习口琴压音或通用单音调音，查看音名、频率与音分曲线。可先试用无录音演示。">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHJlY3Qgd2lkdGg9IjM2IiBoZWlnaHQ9IjM2IiByeD0iOSIgZmlsbD0iIzEwMmEyNyIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZGM3OSIgc3Ryb2tlLXdpZHRoPSIyIj48cmVjdCB4PSI2IiB5PSI2IiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIHJ4PSIyLjUiLz48Y2lyY2xlIGN4PSIyNSIgY3k9IjExIiByPSI1Ii8+PHJlY3QgeD0iNiIgeT0iMjAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIuNSIvPjxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMi41Ii8+PC9nPjwvc3ZnPg0K">
+</head>
+<body>
+<main>
+  <header>
+    <h1>
+      <svg aria-hidden="true" width="32" height="34" viewBox="0 0 32 34"><path stroke="#79f4ce" stroke-linecap="round" stroke-width="4" d="M3 15v5M10 8v18M17 3v28M24 10v14M31 15v4"/></svg>
+      音迹 <small>PITCHLINE</small>
+    </h1>
+    <label>A4 <input id="ref" aria-label="A4 基准频率（赫兹）" aria-describedby="refTip" type="number" inputmode="numeric" min="415" max="466" value="440" required> Hz</label>
+    <span id="refTip" role="status" hidden></span>
+  </header>
+  <nav aria-label="调音模式">
+    <button id="bend" aria-pressed="true">口琴压音</button>
+    <button id="auto" aria-pressed="false">通用调音</button>
+  </nav>
+  <article>
+    <div class="row" id="opts">
+      <select aria-label="口琴调性" id="key"></select>
+      <select aria-label="孔位" id="hole"></select>
+      <button id="lock" disabled>记住原音</button>
+    </div>
+    <div id="face">
+      <b id="note">—</b>
+      <div id="freq">— Hz</div>
+      <div id="delta">— 音分</div>
+      <div id="meter" aria-hidden="true"><span>低</span><i></i><span>高</span></div>
+    </div>
+    <div class="row" id="info">
+      <small id="base"></small>
+      <small id="status" role="status">麦克风已关闭</small>
+    </div>
+    <div id="trace">
+      <div class="row"><strong>音高轨迹</strong><small>最近 8 秒 · 音分</small></div>
+      <canvas id="graph" role="img" aria-label="最近八秒的音分偏差曲线，当前偏差见读数"></canvas>
+    </div>
+    <div class="row" id="actions">
+      <button id="start" aria-pressed="false" aria-describedby="privacy">开启麦克风</button>
+      <button id="demo" aria-pressed="false">看示范</button>
+      <button id="clear">重置</button>
+    </div>
+    <p id="hint"></p>
+  </article>
+  <footer>
+    <span id="privacy">音频仅在本机分析，不保存录音</span>
+    <a id="save" download="Pitchline.html" href="#">仅下载调音器</a>
+  </footer>
+  <details>
+    <summary>如何读图和练习？</summary>
+    <p>口琴使用标准 Richter 排列。先选琴调和孔位，轻轻发出干净的单音，稳定后点「记住原音」。绿线向下代表音高下降，每 100 音分是一个半音。压低后再放松，尝试让曲线回到 0。断线表示没有检测到可靠音高，不能据此判断堵气原因。重置可恢复标准音。</p>
+    <p>通用模式适合吉他、钢琴、人声等单音，显示与最近音名的偏差。负值偏低，正值偏高。曲线按各自最近的音计算，换音会跳变。请关闭伴奏，避免和弦及环境噪声。示范仅模拟读数。A4 基准支持 415 至 466 Hz 的整数，单音检测目标范围约 45 至 3600 Hz。</p>
+    <p>麦克风须主动开启。离开工具、网页转入后台或设备中断会停止监听，返回后请重新开启。若内嵌页面无法使用麦克风，请在系统浏览器打开并允许麦克风访问，或下载独立调音器用电脑 Chrome / Edge 打开。</p>
+  </details>
+</main>
+<button id="quickStop" hidden>停止监听</button>
+<script>'use strict'
+
+// Keep the same Richter positions and signed key shifts as the original menu.
+const Pitchline = (() => {
+  const names = 'C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ')
+  const holes = [[4, 14, 1], [1, 2, 1], [2, 7, 2], [3, 11, 3],
+                 [6, 21, 1], [8, 28, 1], [9, 31, 1], [10, 36, 2]]
+  const hz = (midi, a4 = 440) => a4 * 2 ** ((midi - 69) / 12)
+  const note = midi => names[midi % 12] + (Math.floor(midi / 12) - 1)
+  const nearest = (f, a4 = 440) => Math.round(69 + 12 * Math.log2(f / a4))
+  const cents = (f, target) => 1200 * Math.log2(f / target)
+  const minHz = 45, maxHz = 3600 // F♯ 10 blow at A4 = 466 Hz is about 3135 Hz.
+  const windowSize = rate => Math.min(32768, 2 ** Math.ceil(Math.log2(rate / 16)))
+
+  // YIN cumulative mean normalized difference, followed by fractional-lag refinement.
+  // Reuse scratch buffers and decimate high-rate devices before the quadratic scan.
+  function detector(sampleCount, sampleRate) {
+    // On low-rate inputs the highest notes have only 2–6 samples per cycle.
+    // Interpolate with a windowed sinc before the integer-lag search so that
+    // the first trough is not mistaken for a much stronger octave below it.
+    if (sampleRate >= 8000 && sampleRate < 32000) {
+      const factor = Math.ceil(32000 / sampleRate), radius = 12
+      const expanded = new Float32Array((sampleCount - 2 * radius) * factor)
+      const evaluate = detector(expanded.length, sampleRate * factor)
+      const phases = Array.from({length:factor}, (_, k) =>
+        Float32Array.from({length:2 * radius}, (_, tap) => {
+          const x = Math.PI * (tap - radius + 1 - k / factor)
+          return x ? Math.sin(x) / x * (0.5 + 0.5 * Math.cos(x / radius)) : 1
+        }))
+      return input => {
+        let j = 0
+        for (let i = 0; i < sampleCount - 2 * radius; i++) {
+          for (const weights of phases) {
+            let value = 0
+            for (let a = 0; a < weights.length; a++) value += weights[a] * input[i + a]
+            expanded[j++] = value
+          }
+        }
+        return evaluate(expanded)
+      }
+    }
+    const stride = Math.max(1, Math.floor(sampleRate / 40000))
+    const rate = sampleRate / stride
+    const samples = new Float32Array(Math.floor(sampleCount / stride))
+    const size = Math.floor(samples.length / 2)
+    const limit = Math.min(size - 1, Math.ceil(rate / minHz) + 2)
+    const difference = new Float64Array(limit + 1)
+
+    function estimate(input) {
+      let sum = 0, energy = 0
+      for (let j = 0, i = 0; j < samples.length; j++) {
+        let value = 0
+        for (let n = 0; n < stride; n++) value += input[i++]
+        value /= stride
+        samples[j] = value
+        sum += value
+        energy += value * value
+      }
+      if (energy / samples.length - (sum / samples.length) ** 2 < 0.000002) return 0
+
+      // Search from the shortest period; never skip a strong high note to accept its octave.
+      let accumulated = 0, best = Infinity, lag = 0
+      for (let k = 1; k <= limit; k++) {
+        let diff = 0
+        for (let j = 0; j < size; j++) {
+          const x = samples[j] - samples[j + k]
+          diff += x * x
+        }
+        difference[k] = diff
+        accumulated += diff
+        const normalized = diff * k / (accumulated || 1)
+        if (normalized < 0.14 && normalized < best) {
+          lag = k
+          best = normalized
+        } else if (lag && normalized > 0.14) break
+      }
+      if (lag < 3 || lag >= limit) return 0
+      const left = difference[lag - 1], here = difference[lag], right = difference[lag + 1]
+      const offset = (left - right) / (2 * (left + right - 2 * here) || 1)
+      let period = lag + Math.max(-0.5, Math.min(0.5, offset))
+      if (rate / period > Math.min(maxHz, rate / 5)) return 0
+
+      // A dominant second harmonic can look periodic every half cycle.
+      // Only accept a longer period if its interpolated residual is substantially lower.
+      const error = gap => {
+        const integral = Math.floor(gap), frac = gap - integral
+        let residual = 0
+        for (let j = 0; j < size; j++) {
+          const at = j + integral
+          const delta = samples[j] - (samples[at] + (samples[at + 1] - samples[at]) * frac)
+          residual += delta * delta
+        }
+        return residual / size
+      }
+      if (2 * period < limit && best > 0.002) {
+        const base = error(period)
+        if (base > 0.01 * energy / samples.length && error(period * 2) < base * 0.35) period *= 2
+      }
+
+      // Average over a small fraction of a cycle to suppress input noise. Comparing
+      // several cycles improves sub-sample precision for high-frequency presets.
+      const smooth = Math.max(1, Math.floor(period / 12))
+      if (smooth > 1) {
+        let running = 0
+        for (let i = 0; i < smooth; i++) running += samples[i]
+        for (let j = 0; j < samples.length - smooth; j++) {
+          const next = running + samples[j + smooth] - samples[j]
+          samples[j] = running / smooth
+          running = next
+        }
+      }
+      const count = size - smooth
+      const distance = gap => {
+        let sum = 0
+        for (let j = 0; j < count; j++) {
+          const d = samples[j] - samples[j + gap]
+          sum += d * d
+        }
+        return sum
+      }
+      for (let cycles = 1; period * cycles < size - 2; cycles *= 2) {
+        const guess = Math.round(cycles * period)
+        const step = Math.max(1, Math.floor(period / 32))
+        if (guess + step >= size) break
+        const a = distance(guess - step), b = distance(guess), c = distance(guess + step)
+        const curvature = a + c - 2 * b
+        if (curvature <= 0) break
+        const shift = (a - c) / (2 * curvature)
+        if (Math.abs(shift) > 1) break
+        period = (guess + step * shift) / cycles
+      }
+      const f = rate / period
+      return Number.isFinite(f) && f >= minHz && f <= maxHz ? f : 0
+    }
+    return estimate
+  }
+
+  return { names, holes, hz, nearest, note, cents, windowSize, detector, minHz, maxHz }
+})()
+
+if (typeof module !== 'undefined' && module.exports) module.exports = Pitchline
+
+
+</script>
+<script>'use strict'
+
+;(() => {
+  const $ = id => document.getElementById(id)
+  const { names, holes, hz, nearest, note, cents } = Pitchline
+  const hole = () => holes[Number($('hole').value)]
+  const signed = n => (n > 0 ? '+' : '') + n
+  let a4 = 440, bend = true, locked = 0
+  let mode = '', started = 0, last = 0, raf = 0
+  let session = null, downloadURL = null
+  const history = [], recent = []
+  let refTimer
+  function showRefTip(text) {
+    clearTimeout(refTimer)
+    $('refTip').textContent = text
+    $('refTip').hidden = !text
+    if (text && document.activeElement !== $('ref')) refTimer=setTimeout(()=>showRefTip(''),4000)
+  }
+  function reflectSession() {
+    const active = !!session
+    $('start').setAttribute('aria-pressed',String(mode === 'mic'))
+    $('demo').setAttribute('aria-pressed',String(mode === 'demo'))
+    document.body.dataset.signal=mode || (active ? 'pending' : 'idle')
+    $('quickStop').textContent=mode==='mic'?'停止监听':'取消申请'
+    const bounds=$('start').getBoundingClientRect()
+    $('quickStop').hidden=!active || (bounds.top>=0 && bounds.bottom<=innerHeight+1)
+  }
+  const target = () => locked || hz(60 + Number($('key').value) + hole()[1], a4)
+
+  // Built standalone pages contain only the small tuner document. Capture it before
+  // populating selects or starting a session so no live settings enter a download.
+  const inline = !document.currentScript.src
+  const standalone = inline ? '<!doctype html>' + document.documentElement.outerHTML : null
+  function prepareDownload() {
+    if (!standalone || downloadURL) return
+    downloadURL = URL.createObjectURL(new Blob([standalone], { type:'text/html;charset=utf-8' }))
+    $('save').href = downloadURL
+  }
+  function releaseDownload() {
+    if (downloadURL) URL.revokeObjectURL(downloadURL)
+    downloadURL = null
+  }
+
+  function hint(text) {
+    if ($('hint').textContent !== text) $('hint').textContent = text
+  }
+  function reset() {
+    locked = 0
+    recent.length = history.length = 0
+    started = performance.now()
+    $('opts').hidden = !bend
+    $('auto').setAttribute('aria-pressed', String(!bend))
+    $('bend').setAttribute('aria-pressed', String(bend))
+    if (mode === 'demo') hint(bend ? '模拟压低半音，再回到原音。' : '模拟单音在标准音附近波动。')
+    else hint(bend ? '先轻轻' + (hole()[0] < 7 ? '吸' : '吹') + '响第 ' + hole()[0] + ' 孔，稳定后记住原音，再慢慢压低。' :
+                     '一次只发一个音，靠近 0 音分时音准最接近目标。')
+    read(0)
+    draw()
+  }
+  function read(f) {
+    const id = f ? nearest(f, a4) : 0
+    const delta = f ? Math.round(cents(f, bend ? target() : hz(id, a4))) : null
+    $('note').textContent = f ? note(id) : '—'
+    $('freq').textContent = (f ? f.toFixed(1) : '—') + ' Hz'
+    $('delta').textContent = (f ? signed(delta) : '—') + ' 音分'
+    $('meter').classList.toggle('reading',!!f)
+    $('meter').style.setProperty('--pitch',Math.max(0,Math.min(100,50+(delta||0)))+'%')
+    $('base').textContent = bend
+      ? (locked ? '已记住 ' : '标准 ') + note(nearest(target(), a4)) + ' · ' + target().toFixed(1) + ' Hz'
+      : f ? '目标 ' + note(id) + ' · ' + hz(id, a4).toFixed(1) + ' Hz' : '自动识别单音'
+    $('lock').disabled = !bend || mode !== 'mic' || recent.length < 5 ||
+      Math.max(...recent) / Math.min(...recent) > 1.018 || Math.abs(delta) > 100 * hole()[2] + 35
+    return delta
+  }
+  function draw() {
+    const graph = $('graph'), w = graph.clientWidth, h = graph.clientHeight
+    if (!w || !h) return
+    const d = window.devicePixelRatio || 1
+    if (graph.width !== Math.round(w*d)) graph.width = Math.round(w*d)
+    if (graph.height !== Math.round(h*d)) graph.height = Math.round(h*d)
+    const ctx = graph.getContext('2d')
+    if (!ctx) return
+    ctx.setTransform(d, 0, 0, d, 0, 0)
+    ctx.clearRect(0, 0, w, h)
+    const low = bend ? -100 * hole()[2] - 25 : -55, high = bend ? 35 : 55
+    const y = v => 12 + (high - v) / (high - low) * (h - 42), now = performance.now()
+    ctx.font = '12px system-ui'
+    ctx.fillStyle = '#90a5b9'
+    for (let i = 0; i <= 4; i++) {
+      const x = 43 + (w-51) * i/4
+      ctx.fillRect(x, 8, .25, h-35)
+      ctx.fillText(i === 4 ? '现在' : (i*2-8)+'s', x - (i === 4 ? 21 : 6), h-7)
+    }
+    for (let v = bend ? 0 : 50; v >= low; v -= bend && hole()[2] > 1 ? 100 : bend ? 50 : 25) {
+      ctx.fillStyle = v === 0 ? '#83dfc4' : '#a0b0c1'
+      ctx.fillText(signed(v), 1, y(v)+4)
+      ctx.fillRect(40, y(v), w-43, v % 100 === 0 ? 1 : .35)
+    }
+    ctx.beginPath()
+    let pen = false
+    for (const [time, value] of history) {
+      if (value == null || value < low || value > high) { pen = false; continue }
+      const x = w - 8 - (now - time) / 8000 * (w-51)
+      if (pen) ctx.lineTo(x, y(value))
+      else ctx.moveTo(x, y(value))
+      pen = true
+    }
+    ctx.strokeStyle = '#78ffce'
+    ctx.lineWidth = 3
+    ctx.lineJoin = 'round'
+    ctx.stroke()
+    const value=history.at(-1)?.[1]
+    if(value!=null && value>=low && value<=high){
+      ctx.fillStyle='#baffea'
+      ctx.beginPath()
+      ctx.arc(w-8,y(value),4,0,Math.PI*2)
+      ctx.fill()
+    }
+  }
+  function frame(time) {
+    if (!mode) return
+    raf = requestAnimationFrame(frame)
+    if (time - last < 40) return
+    last = time
+    let f
+    if (mode === 'demo') {
+      const t = (time - started)/1000
+      f = bend ? target() * 2 ** (-(Math.sin(t*1.1)**2)/12) : a4 * 2 ** (Math.sin(t*2)*.025)
+    } else {
+      session.analyser.getFloatTimeDomainData(session.buf)
+      f = session.estimate(session.buf)
+    }
+    if (f) {
+      recent.push(f)
+      if (recent.length > 6) recent.shift()
+    } else recent.length = 0
+    const delta = read(f)
+    history.push([time, delta])
+    while (history.length && history[0][0] < time-8000) history.shift()
+    if (mode === 'mic') {
+      if (!f) {
+        const audible=session.buf.some(v=>Math.abs(v)>.006)
+        hint(audible ? '检测到声音，音高不稳定。请减小背景声，只发一个音。' : '等待清晰单音…请靠近麦克风。')
+      }
+      else if (!bend) hint(Math.abs(delta) <= 5 ? '已接近目标音。' : delta > 0 ? '音偏高，请稍降。' : '音偏低，请稍升。')
+      else if (Math.abs(delta) > 100 * hole()[2] + 35) hint('音高超出图表范围，请检查调性、孔位或串音。')
+      else if (delta <= -15) hint('已低于基准 ' + -delta + ' 音分，试着保持，再慢慢放松。')
+      else hint(locked ? '已记住原音，保持气流，尝试慢慢压低。' : '稳定发出自然单音，点「记住原音」。')
+    }
+    draw()
+  }
+
+  function stop(reason) {
+    const active = session
+    session = null
+    mode = ''
+    cancelAnimationFrame(raf)
+    if (active) {
+      active.source?.disconnect()
+      active.stream?.getTracks().forEach(track => track.stop())
+      if (active.ctx.state !== 'closed') active.ctx.close().catch(() => {})
+    }
+    $('start').disabled = $('demo').disabled = false
+    $('start').textContent = '开启麦克风'
+    $('demo').textContent = '看示范'
+    $('status').textContent = '麦克风已关闭'
+    reflectSession()
+    reset()
+    if (reason) hint(reason)
+  }
+  function run(next) {
+    mode = next
+    reset()
+    $('status').textContent = next === 'demo' ? '模拟数据 · 未录音' : '正在监听'
+    reflectSession()
+    if (next === 'demo') $('demo').textContent = '结束示范'
+    else {
+      $('start').textContent = '停止监听'
+      $('demo').disabled = false
+    }
+    raf = requestAnimationFrame(frame)
+  }
+  function microphoneError(error) {
+    const reasons = {
+      NotAllowedError:'请检查浏览器及系统授权，或下载独立调音器打开。',
+      NotFoundError:'未找到麦克风，请检查设备连接。',
+      NotReadableError:'麦克风可能被其他应用占用，请关闭后重试。',
+      AbortError:'设备连接中断，请重试。',
+      SecurityError:'浏览器限制了此页面的麦克风，请尝试独立调音器。'
+    }
+    return '无法开启麦克风。' + (reasons[error.name] || '请用支持音频采集的系统浏览器，或下载独立调音器。')
+  }
+  async function requestInput(event) {
+    const constraints = {audio: {echoCancellation:false,noiseSuppression:false,autoGainControl:false}}
+    if (window.parent !== window && window.frameElement &&
+        window.parent.location.protocol === 'file:' &&
+        typeof window.parent.junfootRequestMic === 'function') {
+      return window.parent.junfootRequestMic(event, constraints)
+    }
+    return navigator.mediaDevices.getUserMedia(constraints)
+  }
+  async function startMic(event) {
+    if (session) { stop(); return }
+    if (!(event instanceof MouseEvent) || !event.isTrusted || event.type !== 'click' ||
+        event.currentTarget !== $('start') || navigator.userActivation?.isActive === false) return
+    stop()
+    if (!window.isSecureContext) {
+      hint('无法开启麦克风。请用 HTTPS、localhost 或下载独立调音器。')
+      return
+    }
+    const Audio = window.AudioContext || window.webkitAudioContext
+    if (!navigator.mediaDevices?.getUserMedia || !Audio) {
+      hint(microphoneError({}))
+      return
+    }
+    if (document.hidden || window.frameElement?.hidden) return
+    let current
+    try {
+      current = {ctx:new Audio()}
+      session = current
+      $('start').textContent = '取消申请'
+      $('demo').disabled = true
+      $('status').textContent = '等待授权'
+      reflectSession()
+      hint('请在浏览器提示中选择是否允许使用麦克风。')
+      const lost = () => {
+        if (session === current) stop('麦克风已断开或权限被撤销，请检查后重新开启。')
+      }
+      // Start both operations within the gesture. Every acquired stream is either
+      // adopted immediately or stopped, even when permission arrives after leaving.
+      await Promise.all([
+        current.ctx.resume(),
+        requestInput(event).then(stream => {
+          if (session !== current) {
+            stream.getTracks().forEach(track => track.stop())
+            return
+          }
+          current.stream = stream
+          const tracks = stream.getAudioTracks()
+          if (!tracks.length || tracks.some(track => track.readyState === 'ended')) { lost(); return }
+          for (const track of tracks) track.addEventListener('ended', lost, {once:true})
+        })
+      ])
+      if (session !== current) return
+      const {ctx,stream} = current
+      if (document.hidden || window.frameElement?.hidden) { stop(); return }
+      const checkAudio = () => {
+        if (session === current && ctx.state !== 'running') stop('音频已中断，请重新开启麦克风。')
+      }
+      ctx.addEventListener('statechange', checkAudio)
+      if (ctx.state !== 'running') { checkAudio(); return }
+      const analyser = current.analyser = ctx.createAnalyser()
+      analyser.fftSize = Pitchline.windowSize(ctx.sampleRate)
+      current.buf = new Float32Array(analyser.fftSize)
+      current.estimate = Pitchline.detector(analyser.fftSize, ctx.sampleRate)
+      current.source = ctx.createMediaStreamSource(stream)
+      current.source.connect(analyser)
+      run('mic')
+    } catch (error) {
+      if (!current || session === current) stop(microphoneError(error))
+    }
+  }
+
+  let initialized = false
+  function pause() {
+    if (mode || session) stop('已暂停，请主动重新开启。')
+  }
+  function initialize() {
+    if (initialized) return
+    initialized = true
+    names.forEach((name,i) => $('key').add(new Option(name+' 调', i > 6 ? i-12 : i)))
+    holes.forEach(([n],i) => $('hole').add(new Option(n+' 孔'+(n < 7 ? '吸' : '吹'), i)))
+    $('start').onclick = startMic
+    $('quickStop').onclick = () => {
+      stop()
+      $('start').focus()
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(reflectSession,{threshold:[0,1]}).observe($('start'))
+    } else addEventListener('scroll',reflectSession,{passive:true})
+    $('demo').onclick = () => {
+      const end = mode === 'demo'
+      stop()
+      if (!end) run('demo')
+    }
+    $('lock').onclick = () => {
+      if (!recent.length || $('lock').disabled) return
+      locked = recent.reduce((a,b) => a+b,0)/recent.length
+      history.length = 0
+    }
+    $('auto').onclick = () => { bend = false; reset() }
+    $('bend').onclick = () => { bend = true; reset() }
+    $('clear').onclick = $('key').onchange = $('hole').onchange = reset
+    // Keep using the last committed A4 value while the input is being edited.
+    const ref=$('ref')
+    ref.oninput=()=>{
+      ref.setAttribute('aria-invalid',String(!ref.validity.valid))
+      showRefTip(ref.validity.valid ? '' : '输入 415–466 的整数，当前使用 '+a4+' Hz')
+    }
+    ref.onkeydown=e=>{
+      if(e.key==='Escape') { ref.value=a4; showRefTip(''); ref.removeAttribute('aria-invalid') }
+      if(e.key==='Enter') ref.blur()
+    }
+    ref.onblur = () => {
+      const valid=ref.validity.valid
+      const next=valid?ref.valueAsNumber:440
+      ref.value=next
+      ref.removeAttribute('aria-invalid')
+      showRefTip(valid?'':'基准超出范围或为空，已恢复为 440 Hz')
+      if(next!==a4){a4=next;reset()}
+    }
+    $('save').addEventListener('click', prepareDownload)
+    window.addEventListener('leaveTool', pause)
+    window.addEventListener('pagehide', destroy)
+    window.addEventListener('pageshow', draw)
+    window.addEventListener('resize', () => { draw(); reflectSession() })
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
+    reset()
+  }
+  function destroy() {
+    pause()
+    releaseDownload()
+  }
+  window.junfootTool = { initialize, activate:draw, pause, resume:draw, deactivate:pause, destroy }
+  initialize()
+})()
+
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html data-junfoot="tuner" lang="zh-CN">
+<head>
+  <meta charset="utf-8"><script>// Detect script and stylesheet failures before declaring the frame ready.
+window.addEventListener('error', event => {
+  if (document.readyState !== 'complete' && (event.target === window || ['SCRIPT','LINK'].includes(event.target.tagName))) {
+    window.__junfootLoadFailed = true
+  }
+}, true)
+</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0c1015">
+  <title>音迹调音器 · 口琴压音与通用调音</title>
+  <link rel="stylesheet" href="./style.css?v=355ffee42d3b">
+<meta name="description" content="练习口琴压音或通用单音调音，查看音名、频率与音分曲线。可先试用无录音演示。">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="junfoot 的工具箱">
+<meta property="og:title" content="音迹调音器 · junfoot的工具箱">
+<meta property="og:description" content="练习口琴压音或通用单音调音，查看音名、频率与音分曲线。可先试用无录音演示。">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="音迹调音器 · junfoot的工具箱">
+<meta name="twitter:description" content="练习口琴压音或通用单音调音，查看音名、频率与音分曲线。可先试用无录音演示。">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHJlY3Qgd2lkdGg9IjM2IiBoZWlnaHQ9IjM2IiByeD0iOSIgZmlsbD0iIzEwMmEyNyIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZGM3OSIgc3Ryb2tlLXdpZHRoPSIyIj48cmVjdCB4PSI2IiB5PSI2IiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIHJ4PSIyLjUiLz48Y2lyY2xlIGN4PSIyNSIgY3k9IjExIiByPSI1Ii8+PHJlY3QgeD0iNiIgeT0iMjAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIuNSIvPjxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMi41Ii8+PC9nPjwvc3ZnPg0K">
+</head>
+<body>
+<main>
+  <header>
+    <h1>
+      <svg aria-hidden="true" width="32" height="34" viewBox="0 0 32 34"><path stroke="#79f4ce" stroke-linecap="round" stroke-width="4" d="M3 15v5M10 8v18M17 3v28M24 10v14M31 15v4"/></svg>
+      音迹 <small>PITCHLINE</small>
+    </h1>
+    <label>A4 <input id="ref" aria-label="A4 基准频率（赫兹）" aria-describedby="refTip" type="number" inputmode="numeric" min="415" max="466" value="440" required> Hz</label>
+    <span id="refTip" role="status" hidden></span>
+  </header>
+  <nav aria-label="调音模式">
+    <button id="bend" aria-pressed="true">口琴压音</button>
+    <button id="auto" aria-pressed="false">通用调音</button>
+  </nav>
+  <article>
+    <div class="row" id="opts">
+      <select aria-label="口琴调性" id="key"></select>
+      <select aria-label="孔位" id="hole"></select>
+      <button id="lock" disabled>记住原音</button>
+    </div>
+    <div id="face">
+      <b id="note">—</b>
+      <div id="freq">— Hz</div>
+      <div id="delta">— 音分</div>
+      <div id="meter" aria-hidden="true"><span>低</span><i></i><span>高</span></div>
+    </div>
+    <div class="row" id="info">
+      <small id="base"></small>
+      <small id="status" role="status">麦克风已关闭</small>
+    </div>
+    <div id="trace">
+      <div class="row"><strong>音高轨迹</strong><small>最近 8 秒 · 音分</small></div>
+      <canvas id="graph" role="img" aria-label="最近八秒的音分偏差曲线，当前偏差见读数"></canvas>
+    </div>
+    <div class="row" id="actions">
+      <button id="start" aria-pressed="false" aria-describedby="privacy">开启麦克风</button>
+      <button id="demo" aria-pressed="false">看示范</button>
+      <button id="clear">重置</button>
+    </div>
+    <p id="hint"></p>
+  </article>
+  <footer>
+    <span id="privacy">音频仅在本机分析，不保存录音</span>
+    <a id="save" download="Pitchline.html" href="./Pitchline.html">仅下载调音器</a>
+  </footer>
+  <details>
+    <summary>如何读图和练习？</summary>
+    <p>口琴使用标准 Richter 排列。先选琴调和孔位，轻轻发出干净的单音，稳定后点「记住原音」。绿线向下代表音高下降，每 100 音分是一个半音。压低后再放松，尝试让曲线回到 0。断线表示没有检测到可靠音高，不能据此判断堵气原因。重置可恢复标准音。</p>
+    <p>通用模式适合吉他、钢琴、人声等单音，显示与最近音名的偏差。负值偏低，正值偏高。曲线按各自最近的音计算，换音会跳变。请关闭伴奏，避免和弦及环境噪声。示范仅模拟读数。A4 基准支持 415 至 466 Hz 的整数，单音检测目标范围约 45 至 3600 Hz。</p>
+    <p>麦克风须主动开启。离开工具、网页转入后台或设备中断会停止监听，返回后请重新开启。若内嵌页面无法使用麦克风，请在系统浏览器打开并允许麦克风访问，或下载独立调音器用电脑 Chrome / Edge 打开。</p>
+  </details>
+</main>
+<button id="quickStop" hidden>停止监听</button>
+<script src="./pitch.js?v=77375336a309"></script>
+<script src="./app.js?v=1470dec6f2ed"></script>
+</body>
+</html>
