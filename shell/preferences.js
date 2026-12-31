@@ -6,10 +6,10 @@ function bindPreferences(host, catalog) {
   const status = byId('dataStatus')
   const size = catalog.downloadBytes ? (catalog.downloadBytes/1e6).toFixed(1)+' MB' : ''
   byId('bytes').textContent=size
-  const tip='完整离线版 '+size+'，保存为 junfootTools.html'
+  const tip='四工具离线版 '+size+'，保存为 junfootTools.html'
   byId('offline').title=tip
-  byId('offline').setAttribute('aria-label','下载整个工具箱 · '+tip)
-  byId('offlineHelp').textContent=tip+'。'+(catalog.offline?'再次下载会保存原始离线包。':'点击顶栏的「离线版」即可下载。')+'请用浏览器打开文件。离线包包含地图原书正文、图表和注释，不包含你的本机记录。'
+  byId('offline').setAttribute('aria-label','下载四工具离线包 · '+tip)
+  byId('offlineHelp').textContent=tip+'。'+(catalog.offline?'再次下载会保存原始离线包。':'点击顶栏的「离线版」即可下载。')+'请用浏览器打开文件。离线包包含地图原书正文、图表和注释，不包含山河纪读和你的本机记录。'
   const items = {
     posture: {local:['mf.studio.v2']},
     maoxuan: {local:['position','large','appearance'].map(key=>'junfoot:maoxuan:v1:'+key),session:['junfoot:maoxuan:v1:session']}

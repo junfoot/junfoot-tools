@@ -136,7 +136,7 @@
         download.removeAttribute('href')
       },60000)
     }
-    showNotice('已请求保存完整离线版（'+byId('bytes').textContent+'），可在下载列表查看进度。',3200)
+    showNotice('已请求保存四工具离线包（'+byId('bytes').textContent+'），可在下载列表查看进度。',3200)
   }
   route()
 })()

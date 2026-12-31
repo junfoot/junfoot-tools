@@ -1,0 +1,208 @@
+/* 阅读器保留原有纸色、墨绿、赭色和衬线标题。 */
+:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+.source:focus,.guide:focus{outline-offset:-3px}
+.bar .location{color:var(--ink);font-size:13px}
+.directText{display:none}
+.desk.immersive.collapsed{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.immersive.collapsed .companion{display:none}
+.immersive.collapsed .folio{max-width:calc(1120px * var(--zoom-factor,1))}
+.immersive .zoom{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap}
+.zoom .foldReader,.zoom .toggleFollow{color:var(--jade);border-left:1px solid var(--line);margin-left:4px;border-radius:0}
+.companion{font-size:var(--size);scrollbar-gutter:stable}
+.companion .inset{line-height:1.78}
+.companion .current h3,.beforeRead h3,.afterRead h3{font-size:1.15em}
+.companion .readThrough b{font-size:1em}
+.companion .readThrough p,.companion .startNotes p,.companion .recheck p{font-size:1em}
+.companion .takeaway{margin:0;padding:0}
+.companion .takeaway summary{color:var(--jade);font-weight:600;padding:10px 0}
+.companion .takeaway p{margin:3px 0 10px}
+.companion .pageChoices{padding:0;border:none;margin:6px 0}
+.pageChoices summary{font-size:.85em;font-weight:500}
+.pageChoices button{display:block;color:var(--jade);width:100%;text-align:left;padding:7px 9px;white-space:normal;font-size:.92em}
+.pageChoices button:focus-visible,.pageChoices button:hover{background:#edf3eb}
+.beforeRead{padding:10px 0}.beforeRead p{margin:4px 0}
+.current .label{letter-spacing:.06em;overflow-wrap:anywhere}
+.folio .byPage.lit{border-left:3px dotted #a36d37;background:transparent}
+.retryBox{padding:12px;border:1px solid #dfcbbf;border-left:4px solid var(--red);background:#fcfbf6;text-align:left;color:var(--ink)}
+#main>.retryBox{max-width:700px;margin:5vh auto}
+dialog .extraModes button{flex-wrap:wrap}
+dialog select{min-width:0;max-width:100%}
+dialog .row{align-items:center}
+dialog .dialoghead button{min-width:40px;min-height:40px}
+#exploreSection{width:100%;margin-bottom:.5em}
+.toc .here small{color:var(--jade)}
+[data-a="returnReading"]{white-space:normal}
+.guide>.label,.source,.guide,.companion,.photoScroll{overscroll-behavior:contain}
+.turnbar .nums input{color:var(--ink)}
+@media(max-width:1150px){
+ .reader:has(.immersive) .bar .cards{display:none}
+ .reader .bar button{padding-inline:7px}
+}
+@media(max-width:850px){
+ .reader header{height:46px;gap:4px;padding-inline:8px}
+ .reader header .brand{font-size:0;padding:0;gap:0}
+ .reader header .brand i{font-size:16px;width:30px;line-height:24px}
+ .reader .bar .location{display:block;position:absolute;left:48px;top:0;height:46px;line-height:46px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:calc(100vw - 208px);font-size:12px}
+ .reader header .ask,.reader header .search{font-size:12px;padding:7px 6px}
+ .directText{display:block}
+ .reader .bar{justify-content:center;gap:3px;min-height:44px;padding:3px}
+ .reader .bar button,.reader:has(.immersive) .bar button,.reader .bar .choices button{padding:4px 6px;min-height:36px;font-size:13px}
+ .reader .bar .choices{gap:1px;padding:2px}
+ .reader .bar [data-a=returnReading]{background:var(--jade);font-size:12px}
+ .reader .bar [data-a=mark],.reader .bar [data-a=cards]{display:none!important}
+ .immersive .zoom{padding:1px;gap:0;margin-bottom:4px;line-height:1.5}
+ .immersive .zoom button{padding:6px 8px;min-height:34px}
+ .immersive .zoom small{display:none}
+ .companion .inset{padding-inline:5%}
+ .turnbar{padding-block:4px max(4px,env(safe-area-inset-bottom))}
+ .turnbar button{min-height:44px}
+}
+@media(max-width:460px){
+ .reader .bar button,.reader:has(.immersive) .bar button,.reader .bar .choices button{padding:4px 5px}
+ .reader .bar:has([data-a=returnReading]) [data-a=back]{display:none}
+ .reader .bar:has([data-a=returnReading]) [data-a=returnReading]{font-size:0}
+ .reader .bar:has([data-a=returnReading]) [data-a=returnReading]:before{content:'↩ 回读';font-size:13px}
+ .reader .bar .location{max-width:calc(100vw - 197px)}
+}
+@media(max-width:375px){
+ .reader header .ask{display:none}
+ .reader .bar .location{max-width:calc(100vw - 139px)}
+ .reader .bar .choices button[data-v=scan]{display:none}
+ .reader .bar button,.reader:has(.immersive) .bar button,.reader .bar .choices button{padding-inline:4px}
+ .reader .bar{gap:1px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .reader header{height:38px}.reader .bar .location{line-height:38px;height:38px}
+ .reader .bar{min-height:38px}.reader .bar button{min-height:32px}
+ .reader .desk.immersive:not(.collapsed){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ .readHeader [role=tab]{padding:5px 0;min-height:32px;font-size:13px}
+ .immersive .source{padding:4px}.immersive .zoom small{display:none}
+}
+/* 原页与工具栏分开，滚动到页眉时没有浮层遮住文字。 */
+.desk.immersive:not(.collapsed){grid-template-columns:minmax(0,1fr) clamp(332px,30vw,470px);grid-template-rows:minmax(0,1fr)}
+.immersive .paperColumn{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:#e4e5dd}
+.paperColumn .source{min-height:0;overflow:auto;flex:1;padding:10px 12px 20px;scrollbar-width:thin;scrollbar-color:#b7bcb1 transparent;overflow-anchor:none}
+.paperColumn .zoom{position:static;margin:0;border-bottom:1px solid var(--line);padding:2px;background:#faf9f1}
+.paperColumn .zoom button{min-height:34px;padding:5px 12px}
+.paperColumn .zoom small{margin-inline:10px;color:var(--soft)}
+.paperColumn .folio{max-width:calc(1120px * var(--zoom-factor,1));background:#fffef9}
+.folio button:hover:not(.lit){background:transparent;border-color:#9caa96}
+.folio button:focus-visible{outline-offset:-3px}
+.companion{overflow-anchor:none;border-left:1px solid var(--line)}
+.pageBrief{padding:20px 0 18px;border-bottom:1px solid var(--line)}
+.pageBrief .pageLabel{font-size:13px;letter-spacing:.05em;color:var(--jade)}
+.pageBrief h3{font:600 1.15em/1.55 var(--serif);margin:7px 0 14px}
+.folioProgress{height:3px;background:#ecece1;border-radius:4px}
+.folioProgress span{display:block;background:#59917d;height:100%;border-radius:inherit}
+.pageBrief .progressText{font-size:12px;color:var(--soft)}
+.pageBrief .readHint{color:var(--soft);font-size:.88em;line-height:1.65;margin:13px 0 0}
+.drawerOpen,.drawerClose{display:none}
+.lineActions{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.lineActions .lineClose,.current .lineActions .locator{font-size:13px;padding:6px 10px;min-height:34px;margin:0}
+.lineClose{margin-left:auto;color:var(--jade);background:#edf2eb}
+.lineExcerpt{margin:14px 0;padding:5px 10px;border-left:2px solid #c1b999;font-size:.9em;line-height:1.7;color:var(--soft)}
+.pageTopics .link{font-size:.92em;width:100%;white-space:normal;text-align:left}
+.pageChoices [aria-pressed=true]{font-weight:bold;background:#edf3eb}
+.companion .inset>details.pageGroup>summary{padding:13px 0;font-size:clamp(15px,.9em,21px);font-weight:500}
+.companion .pageGroup[open]>summary{color:#984c36}
+.companion .onward{margin-top:18px}
+.pageArchive .readThrough>div:first-child{border-top:0}
+.pageBrief[hidden]+.current{padding-top:9px}
+@media(max-width:850px) and (min-height:501px), (max-width:600px){
+ .desk.immersive:not(.collapsed){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 64px}
+ .desk.immersive.inspecting:not(.collapsed){grid-template-rows:minmax(0,52fr) minmax(0,48fr)}
+ .paperColumn .source{padding:5px 4px 10px}
+ .immersive .paperColumn .zoom small{display:none}
+ .companion{border-left:0;border-top:1px solid var(--line);scrollbar-gutter:auto}
+ .immersive:not(.inspecting) .companion{overflow:hidden}
+ .immersive:not(.inspecting) .companion .readHeader,
+ .immersive:not(.inspecting) .companion .inset>:not(.pageBrief),
+ .immersive:not(.inspecting) .pageBrief :is(.progressText,.folioProgress,.readHint){display:none}
+ .immersive:not(.inspecting) .companion .inset{padding:0 12px}
+ .immersive:not(.inspecting) .pageBrief{display:grid;position:relative;align-content:center;grid-template-columns:minmax(0,1fr) auto;height:62px;padding:0;border:0;gap:0 8px}
+ .immersive:not(.inspecting) .pageLabel{font-size:12px;line-height:1.6}
+ .immersive:not(.inspecting) .pageBrief h3{font-size:15px;line-height:1.6;margin:0;grid-area:2/1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ .immersive:not(.inspecting) .drawerOpen{display:block;grid-area:1/2/3/3;align-self:center;font-size:14px;color:var(--jade);min-height:42px;padding:6px}
+ .immersive:not(.inspecting) .drawerOpen::before{content:'';position:absolute;inset:0}
+ .inspecting .readHeader{padding-right:62px}
+ .inspecting .readHeader [role=tab]{min-width:0;padding-inline:3px;font-size:14px}
+ .inspecting .drawerClose{display:block;position:absolute;bottom:1px;right:1px;color:var(--jade);font-size:13px;min-height:40px;padding:4px 6px}
+ .inspecting .trail{padding:2px 5%;font-size:12px}
+ .inspecting .trail button{padding:4px 7px;min-height:30px}
+ .inspecting .pageBrief{padding-block:7px}
+}
+@media(min-width:601px) and (max-height:500px) and (orientation:landscape){
+ .desk.immersive:not(.collapsed){grid-template-columns:minmax(0,1.5fr) minmax(265px,1fr)}
+ .paperColumn .source{padding:3px}
+}
+/* 原书的边注。翻页时只留当页内容，资料和问题仍可独立展开。 */
+.accompanied .readHint,.autoReading:empty{display:none}
+.accompanied .progressText{float:right;margin-top:4px}
+.accompanied .folioProgress{height:2px}
+.accompanied.pageBrief{padding:12px 0 16px}
+.accompanied h3{font-size:1.05em;margin:4px 0 9px}
+.autoReading{clear:both;overflow-wrap:anywhere;text-align:left}
+.story+.story{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
+.storyLabel{display:flex;align-items:center;justify-content:space-between;gap:6px;font:13px/1.65 "Microsoft YaHei",sans-serif;letter-spacing:.055em;color:var(--jade);margin:1px 0 6px}
+.storyLabel button{color:var(--jade);font-size:13px;flex-shrink:0;min-height:30px;padding:3px 8px;margin-right:-6px}
+.story[data-layer=after] .storyLabel{color:#934c34}
+.story h4{font:600 1.08em/1.6 var(--serif);margin:0 0 6px}
+.story p{font-size:1em;line-height:1.83;margin:0}
+.storyNote{margin-top:12px;border-left:2px solid #9ab7a5;padding:2px 0 2px 12px;color:#485a50;font-size:.9em}
+.storyNote b{color:var(--jade);font-weight:600}
+.storyPlate{border-top:1px solid var(--line);margin:14px 0 0;padding-top:12px}
+.storyPlate a{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--soft);line-height:1.6}
+.storyPlate img{max-height:100px;max-width:35%;object-fit:contain}
+.companion .accompanied~.pageGroup:not([open])>summary{color:var(--soft);padding:10px 0;font-size:.86em}
+.companion .accompanied~.pageGroup>summary:hover{color:var(--jade)}
+.studyText{line-height:1.85;font-size:var(--size);overflow-wrap:anywhere}
+.studyText h3{font-family:var(--serif);line-height:1.55}
+.studyText .link{display:block;text-align:left;white-space:normal;line-height:1.65}
+.studyText details{border-bottom:1px solid var(--line)}
+.studyText summary{color:var(--jade);padding:9px 0}
+@media(max-width:850px) and (min-height:501px), (max-width:600px){
+ .desk.immersive:not(.inspecting):not(.collapsed):has(.pageBrief.accompanied){grid-template-rows:minmax(0,1fr) clamp(108px,20vh,176px)}
+ .immersive:not(.inspecting) .pageBrief.accompanied{grid-template-rows:32px minmax(0,1fr);height:100%;align-content:start;gap:0 5px}
+ .immersive:not(.inspecting) .companion .inset:has(.accompanied){height:100%}
+ .immersive:not(.inspecting) .accompanied h3{display:none}
+ .immersive:not(.inspecting) .accompanied .pageLabel{align-self:center}
+ .immersive:not(.inspecting) .accompanied .drawerOpen{grid-area:1/2;min-height:30px;font-size:13px;padding:2px 4px}
+ .immersive:not(.inspecting) .accompanied .drawerOpen::before{display:none}
+ .immersive:not(.inspecting) .autoReading{grid-area:2/1/3/3;overflow:auto;overscroll-behavior:contain;font-size:clamp(14px,calc(var(--size) - 3px),22px);padding:0 0 8px;scrollbar-width:thin}
+ .immersive:not(.inspecting) .storyLabel{display:inline;font-size:.9em;margin:0 8px 0 0;line-height:1.55}
+ .immersive:not(.inspecting) .storyLabel button{display:none}
+ .immersive:not(.inspecting) .story h4{display:inline;font-size:1em;margin-right:6px}
+ .immersive:not(.inspecting) .story p{display:inline;line-height:1.6}
+ .immersive:not(.inspecting) .story+.story{margin-top:6px;padding-top:6px}
+ .immersive:not(.inspecting) .storyPlate{margin-top:8px}
+}
+/* 衔接页把两层放在一栏，保留字号，省去重复的进度行。 */
+.pageBrief.accompanied:has(.story+.story) .progressText{display:none}
+.pageBrief:has(.story+.story) .autoReading{margin-top:7px}
+.pageBrief:has(.story+.story) .storyLabel{margin-bottom:2px}
+.pageBrief:has(.story+.story) .story h4{margin-bottom:3px}
+.pageBrief:has(.story+.story) .story p{line-height:1.66}
+.pageBrief:has(.story+.story) .story+.story{margin-top:10px;padding-top:8px}
+.storyPlate a{text-decoration:none}
+.storyPlate a:hover{color:var(--jade)}
+@media(min-width:851px) and (max-height:830px){
+ .pageBrief:has(.story+.story) .story p{line-height:1.6}
+ .pageBrief:has(.story+.story) .storyLabel button{min-height:26px}
+ .pageBrief:has(.story+.story) .story+.story{margin-top:7px;padding-top:5px}
+ .pageBrief:has(.story+.story) h3{margin:0 0 4px}
+}
+.nextOnSheet{margin-top:14px;border-top:1px solid var(--line);padding-top:11px}
+.nextOnSheet small{color:var(--jade);font-size:13px}
+.nextOnSheet p{margin:2px 0;font:500 1em/1.65 var(--serif)}
+.shortStory{display:none}
+@media(max-width:850px) and (min-height:501px), (max-width:600px){
+ .immersive:not(.inspecting) .autoReading:has(.story+.story){margin:0}
+ .immersive:not(.inspecting) .autoReading:has(.story+.story) :is(h4,p){display:none}
+ .immersive:not(.inspecting) .autoReading:has(.story+.story) .shortStory{display:inline;line-height:1.58}
+ .immersive:not(.inspecting) .autoReading:has(.story+.story) .story+.story{margin-top:5px;padding-top:5px}
+ .immersive:not(.inspecting) .autoReading .story{line-height:1.56}
+ .immersive:not(.inspecting) .nextOnSheet{margin-top:6px;padding-top:4px;font-size:.96em}
+ .immersive:not(.inspecting) .nextOnSheet p{display:inline;margin-left:7px}
+}
+
+.scanStatus,#main[data-started]:not(:has(*)){padding:2rem;text-align:center;color:#28564d}

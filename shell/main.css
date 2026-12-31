@@ -201,3 +201,10 @@ dialog button:hover { background:#d8ece5 }
   nav a[aria-current] { border:2px solid LinkText }
   :focus-visible { outline:3px dashed Highlight }
 }
+
+@media (max-width:545px),(min-width:701px) and (max-width:960px){
+ nav a span,nav svg{display:none}
+ nav a::after{content:attr(data-short)}
+ nav a{font-size:14px;padding-inline:2px}
+}
+@media(max-width:349px){nav a{font-size:13px}}
