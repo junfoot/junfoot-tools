@@ -343,6 +343,8 @@ dialog.guideWait{width:min(90vw,22rem);padding:1.5rem}dialog.guideWait p{margin:
 .book:hover .extraCover{transform:translateY(-5px)}
 .extraIntro .extraCover{flex:none;width:120px;font-size:28px}
 .extraText p{overflow-wrap:anywhere}
+/* The selected paragraph already has a question picker. */
+.current:not([hidden]) + .extraTopics{display:none}
 @media(max-width:600px){
  .extraIntro .extraCover{width:82px;font-size:20px}
  .book .extraCover{font-size:clamp(17px,5.6vw,28px)}
@@ -1927,7 +1929,7 @@ function mountImmersion(samePage=false,carry=''){
  S.focus=state
  const shared=[tail(v,p),starts(v,p)].filter(x=>x?.parts)
  const turns=shared.length>1?shared.map(x=>'<button data-a="readSection" data-page="'+p+'" data-v="'+x.id+'" class="'+(x===a?'primary':'')+'">第'+x.section+'节</button>').join(''):''
- const parts=a.parts.map((x,i)=>i).filter(i=>a.parts[i][3].includes(p))
+ const parts=book.extra?a.here.map((x,i)=>i):a.parts.map((x,i)=>i).filter(i=>a.parts[i][3].includes(p))
  const items=a.cards.filter(c=>c.refs.includes(p))
  const headings=['随文解读','人物背景','史料考证']
  const tabs=headings.map((label,i)=>'<button role="tab" id="readTab'+i+'" aria-controls="readPanel'+i+'">'+label+'</button>').join('')
@@ -2094,7 +2096,7 @@ function mountImmersion(samePage=false,carry=''){
    if(image)image.onerror=()=>{image.parentElement.remove();current.querySelector('.oldPrint figcaption')?.insertAdjacentHTML('beforeend','<small>未载入图片，可打开图源查看。</small>')}
   }
   if(i!=null)current.insertAdjacentHTML('beforeend',fold('解读依据与引页',evidenceBody(i)))
-  if(parts.length>(i==null?0:1)){
+  if(parts.length>(parts.includes(i)?1:0)){
    current.insertAdjacentHTML('beforeend','<details class="pageChoices"><summary>本页解读 · '+parts.length+' 条　切换问题</summary>'+questions+'</details>')
    for(const option of current.querySelectorAll('[data-pick]')){
     option.setAttribute('aria-pressed',String(+option.dataset.pick===i))
@@ -3524,17 +3526,45 @@ window.extraBooks=(()=>{
 
   // Adapt the book's real chapter/section boundaries to the shared immersion
   // renderer. Retain the original book:<id>@<page> keys for existing notes.
+  function heading(x){
+    if(!x.kind||x.start!=null)return x.q
+    const note=/^\[(\d+-\d+)\]$/.exec(x.anchor)
+    if(!note&&x.q.length>3&&!/[a-zA-Z]{6}/.test(x.q))return x.q
+    const sentence=x.answer.split(/[。！？]/)[0]
+    const clause=sentence.split(/[，；]/)[0]
+    const lead=clause.length>=9&&clause.length<=22?clause:sentence.slice(0,19)+(sentence.length>19?'…':'')
+    return (note?'注 '+note[1]:'第 '+(x.line+1)+' 段')+' · '+lead
+  }
   function section(b,p){
     const {h,section:sub,count}=entry(b,p),ch=b.chapters[h.c-1]
-    const {cards,points,dates}=ch.study
+    const {cards,points,dates,margins={},links={},tables={},titles={}}=ch.study
     const first=sub?.p||h.p,last=(h.parts.find(x=>x.p>p)?.p||h.end+1)-1
-    const here=points.filter(x=>x.p===p)
-    const parts=here.map(x=>[x.q,'随文 · 编辑解读',x.answer,[x.p],x.source])
-    const terms=cards.filter(x=>x.refs.includes(p))
-    for(const item of terms)parts.push([item.name,'随文 · '+item.type,item.text,[p],item.name])
+    const here=[...points.filter(x=>x.p===p),...(margins[p]||[]),...(tables[p]||[])]
+    const parts=here.map(x=>[heading(x),x.kind||'随文 · 编辑解读',x.answer,[x.p],x.kind?'':x.source])
+    const related=new Map(),local=links[p]||{}
+    for(const [key,link] of Object.entries(local)){
+      const k=+key
+      if(here.some(x=>x.line===k||k>=x.start&&k<=x.end))continue
+      const index=parts.length
+      const find=(op,ok)=>points.find(x=>x.p===op&&x.line===ok)||margins[op]?.find(x=>x.line===ok)
+      const twin=link.notes?.map(([,op,ok])=>find(op,ok)).find(Boolean)
+      if(twin){
+        const [id]=link.notes.find(([,op,ok])=>op===twin.p&&ok===twin.line)
+        parts.push(['注 '+id+' · '+(twin.anchor==='['+id+']'?twin.answer.slice(0,18)+'…':twin.q),'同注线索 · PDF '+twin.p,twin.answer,[p,twin.p],''])
+        related.set(k,{index,kind:'同注线索',term:id,x:twin})
+      }else if(link.source){
+        const [id,term,op]=link.source,[q,explanation]=titles[id]
+        parts.push([term+' · '+q,'引文辨析',explanation,op===p?[p]:[p,op],''])
+        related.set(k,{index,kind:'出处线索',term})
+      }else if(link.notes?.length){
+        const [id,other,,quote]=link.notes[0],target=other<p?'正文':'注释'
+        parts.push(['注 '+id+' · 核对'+target,'相同注号 · PDF '+other,quote,[p,other],''])
+        related.set(k,{index,kind:'原书注号',term:id})
+      }
+    }
     const next=h.parts.find(x=>x.p>p)||b.heads.find(x=>x.p>h.end)
     return {id:'book:'+b.v,volume:b.v,chapter:h.c,section:sub,title:sub?.t||ch.title,
-      pages:[first,last],h,ch,b,p,count,cards,terms,dates,points,here,parts,next}
+      pages:[first,last],h,ch,b,p,count,cards,titles,dates,points,here,parts,next,local,related,tables,margins}
   }
   const goTo=(a,p,label,cls='link')=>allowedPage(a.volume,p)?ref(a.volume,p,label,cls,'immerse'):''
   const pageLink=(a,p,label)=>goTo(a,p,'<small>PDF '+p+'</small>　'+esc(label))
@@ -3574,19 +3604,13 @@ window.extraBooks=(()=>{
   }
   function automatic(b,p,a,state){
     if(!a)return p===1?readingLayer('volume',null,'卷首导读 · '+b.short,b.name,b.intro,'volume'):''
-    const {h,ch,points,here,terms}=a
+    const {h,ch,here}=a
     if(p===h.p)return readingLayer('chapter',a,'章首导读 · 第'+h.c+'章',ch.question,ch.guide,'chapter')
-    if(p===h.end&&(state.finished||!here.length))return readingLayer('after',a,'章后回顾 · 第'+h.c+'章','',ch.recap,'after')
-    if(here.length)return readingLayer('page',a,'随文 · 编辑解读',here[0].q,here[0].answer,'part:0')
-    if(terms.length)return readingLayer('page',a,'随文 · '+terms[0].type,terms[0].name,terms[0].text,'card:'+a.cards.indexOf(terms[0]))
-    const date=a.dates.find(x=>x[2]===p)
-    if(date)return readingLayer('page',a,'原文线索 · 本页纪年','',date[1],'dates')
-    const within=points.filter(x=>x.p>=a.pages[0]&&x.p<=a.pages[1])
-    const previous=within.findLast(x=>x.p<p)
-    if(p===a.pages[0]&&a.section)return readingLayer('before',a,'节前导读',a.title,within[0]?.q||ch.question,'before')
-    if(previous)return readingLayer('page',a,'回看 · PDF '+previous.p,previous.q,previous.answer,'point:'+points.indexOf(previous))
-    const ahead=within[0]
-    return readingLayer('page',a,'带着问题读 · 第'+h.c+'章','',ahead?.q||ch.question,ahead?'point:'+points.indexOf(ahead):'chapter')
+    if(state.finished&&p===h.end)return readingLayer('after',a,'章后回顾 · 第'+h.c+'章','',ch.recap,'after')
+    if(!here.length)return ''
+    const note=here[0],start=p===a.pages[0]&&a.section
+    return readingLayer(start?'before':'page',a,start?'节前导读':note.kind||'随文 · 编辑解读',
+      start?a.title:heading(note),note.answer,'part:0')
   }
   function study(el,action){
     const b=B[S.v]
@@ -3613,15 +3637,18 @@ window.extraBooks=(()=>{
       '<article class="studyText">'+html+'</article>')
   }
 
-  // Match only the cited block or an exact term on this page. A nearby
-  // paragraph never inherits the next paragraph's interpretation.
+  // Keep anchored interpretations, footnotes and source information distinct.
+  // Only authored entries on this page participate in the original reader's matcher.
   function matches(a,lines){
-    const found=new Map()
-    for(const {k,text} of lines){
-      const i=a.here.findIndex(x=>x.line===k)
-      if(i>=0){found.set(k,{index:i,kind:'段落关联',term:a.here[i].anchor});continue}
-      const j=a.terms.findIndex(item=>text.replace(/\s+/g,'').includes(item.name))
-      if(j>=0)found.set(k,{index:a.here.length+j,kind:a.terms[j].type,term:a.terms[j].name})
+    const found=ReadingMatch.pick(a,a.p,lines,a.here.flatMap((x,i)=>x.start==null?[i]:[]))
+    for(const {k} of lines){
+      let i=a.here.findIndex(x=>x.line===k)
+      if(i<0)i=a.here.findIndex(x=>k>=x.start&&k<=x.end)
+      if(i>=0){
+        const x=a.here[i],table=x.start!=null
+        const term=table?'PDF '+a.p:x.kind?'第 '+(k+1)+' 段':x.anchor
+        found.set(k,{index:i,kind:table?'原表关联':'段落关联',term})
+      }else if(a.related.has(k)&&(a.related.get(k).x||!found.has(k)))found.set(k,a.related.get(k))
     }
     return found
   }
@@ -3630,9 +3657,27 @@ window.extraBooks=(()=>{
       '<p>本章问题　'+esc(a.ch.question)+'</p>'+a.points.map(x=>pointLink(a,x)).join('')
   }
   function evidence(a,i){
-    const point=a.here[i]
-    if(!point)return '<p>本页出现「'+esc(a.parts[i][0])+'」。可在原页核对上下文。</p>'+refs(a,[a.p])
-    return '<p>'+esc(point.source)+'</p><small>原文定位　「'+esc(point.anchor)+'」</small><p>'+refs(a,[point.p])+'</p>'
+    const point=a.here[i],other=point?null:[...a.related.entries()].find(([,v])=>v.index===i)
+    const link=a.local[point?.line??other?.[0]]||{}
+    const x=point||other?.[1].x
+    const pieces=[]
+    if(x){
+      if(!point)pieces.push('<small>相关解读引自 PDF '+x.p+'，请对照本段语境。</small>')
+      if(x.start!=null)pieces.push('<small>按本页原表的行列和表头解读。数字请以原图为准。</small>')
+      else if(x.kind)pieces.push('<small>原文摘录</small><blockquote class="lineExcerpt">'+esc(x.source)+'</blockquote>')
+      else pieces.push('<p>'+esc(x.source)+'</p><small>原文定位　「'+esc(x.anchor)+'」</small>')
+    }
+    pieces.push('<p>'+refs(a,a.parts[i][3])+'</p>')
+    if(link.source){
+      const [id,term,p,quote]=link.source,[q,reading]=a.titles[id]
+      if(other?.[1].kind!=='出处线索')pieces.push('<small>引文辨析 · '+esc(term)+'</small><p>'+esc(reading)+'</p>')
+      if(!link.notes||p===a.p&&!x)pieces.push('<blockquote class="lineExcerpt">'+esc(quote)+'</blockquote>')
+    }
+    if(link.notes)for(const [key,p,,quote] of link.notes){
+      pieces.push('<small>注 '+esc(key)+' · '+(p<a.p?'引用正文':'注释出处')+'</small>'+
+        '<blockquote class="lineExcerpt">'+esc(quote)+'</blockquote>'+refs(a,[p]))
+    }
+    return pieces.join('')
   }
   function text(pane,blocks,status){
     const content=pane.querySelector('.extraText')
@@ -3713,14 +3758,14 @@ window.extraBooks=(()=>{
     if(kind==='proof')return proof(a)+journal()
     return head+people(a)+proof(a)+journal()
   }
-  function panels(a,state,group,choices){
-    const {volume:v,p,b,parts}=a
-    const topics=choices||'<p>'+esc(a.ch.question)+'</p>'+a.points.map(x=>pointLink(a,x)).join('')
+  function panels(a,state,group){
+    const {volume:v,p,b}=a
+    const topics=a.here.map((x,i)=>'<button data-question="'+i+'" class="link">'+
+      '<small>'+esc(x.kind||'专题解读')+'</small>'+esc(heading(x))+'</button>').join('')||'<p>'+esc(a.ch.question)+'</p>'+a.points.map(x=>pointLink(a,x)).join('')
     const primary=pageBrief(v,p,a,state)+'<div class="current" id="selectedBlock" hidden></div>'+
-      group('本页解读'+(parts.length?' · '+parts.length+' 条':''),topics,'pageTopics')+
+      group('本页解读'+(a.here.length?' · '+a.here.length+' 条':''),topics,'pageTopics extraTopics')+
       group('初读与背景',background(a))+
-      group('本页资料与考证','<div class="readThrough">'+(a.here.length?a.here.map(x=>'<p>'+esc(x.source)+'</p>'+refs(a,[x.p])).join(''):
-        '<small>'+esc(loc(v,p))+'</small><p>'+esc(b.status)+'</p>'+a.points.map(x=>pointLink(a,x)).join(''))+'</div>','pageArchive')+
+      group('本页资料与考证','<div class="readThrough">'+a.here.map((x,i)=>'<h4>'+esc(heading(x))+'</h4>'+evidence(a,i)).join('')+'</div>','pageArchive')+
       group('本页文字 · '+a.count+' 段','<div class="extraText">正在读取本页文字…</div>','afterPage')+
       group('读后 · 本章回顾与问答',review(a),'afterSection')+
       (p===a.pages[1]?nextLink(a):'')
@@ -3734,6 +3779,8 @@ window.extraBooks=(()=>{
       esc(a.ch.guide)+'</p>'+goTo(a,a.h.p,'读章首 · PDF '+a.h.p,'primary')+'</section>'+
       (a.h.parts.length?fold('本章目录',a.h.parts.map(x=>pageLink(a,x.p,x.t)).join('')):'')+
       '<h3>随文解读</h3>'+a.points.map(x=>'<h4>'+esc(x.q)+'</h4>'+details(a,x)).join('')+
+      fold('逐页批注与材料辨析',[...Object.values(a.margins).flat(),...Object.values(a.tables).flat()].sort((l,r)=>l.p-r.p).map(x=>'<section><small>PDF '+x.p+' · '+
+        esc(x.kind)+'</small><h4>'+esc(heading(x))+'</h4><p>'+esc(x.answer)+'</p>'+refs(a,[x.p])+'</section>').join(''))+
       fold('人物背景与词条',people(a))+fold('本章回顾与问答',review(a))+nextLink(a)
   }
   function opening(b,p,state){
