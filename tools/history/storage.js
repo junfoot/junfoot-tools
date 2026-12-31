@@ -28,7 +28,7 @@ const readStore=(()=>{
   }
   return out
  }
- // 补读包与进度分开保存。浏览器可能只清理了 IndexedDB，旧页码要等同一版书重新导入后再打开。
+ // 兼容更新前的补读进度。如果目录缓存过旧，先保留旧页码，等同一版书载入后再打开。
  function absentVolume(id){
   const m=/^extra-(1[1-4])-[0-9a-f]{64}$/.exec(id)
   return m&&!B[m[1]]?+m[1]:0
@@ -115,7 +115,7 @@ const readStore=(()=>{
  function notice(){
   if(disabled)return '当前浏览器不允许本地存储。可继续阅读，请允许站点保存数据后重新打开。'
   if(damaged.size)return '本地记录有损坏，原值已保留。现在可只读浏览，先下载原记录，再从阅读手记恢复。'
-  return lastError||(Object.keys(S.seen).some(absentVolume)?'补读包尚未载入，已保留阅读位置和手记。请在「年代与空档」重新导入同一补读包。':'')
+  return lastError||(Object.keys(S.seen).some(absentVolume)?'补读目录暂未载入，已保留阅读位置和手记。请刷新页面重试。':'')
  }
  function banner(){
   const home=document.querySelector('.wrap')
@@ -302,7 +302,7 @@ const readStore=(()=>{
    const b=sameBook(k),p=Number(k.split(':')[1]),a=position(S.anchors[k],k)
    const copies=S.conflicts[k]
    const absent=absentVolume(k.split(':')[0])
-   const title=(S.marks[k]?'★ ':'')+(b?.pagesInfo[p]?loc(b.v,p):absent?'补读 · 待导入　PDF '+p:'旧版本 '+esc(k))
+   const title=(S.marks[k]?'★ ':'')+(b?.pagesInfo[p]?loc(b.v,p):absent?'补读 · 待载入　PDF '+p:'旧版本 '+esc(k))
    const noteAt=position(S.noteAnchors[k],k)
    const split=S.marks[k]&&S.notes[k]&&noteAt&&a&&(a.context!==noteAt.context||a.focus?.line!==noteAt.focus?.line)
    const where=r=>r?.context&&G[r.context]&&tail(b.v,p)?' · 记录于第'+G[r.context].section+'节':''

@@ -137,7 +137,7 @@ document.addEventListener('click',e=>{
   }
   break
  }
- case 'about':modal('编校进度','<p>7 卷 · 72 章 · 297 节 · 5,453 页</p><p>纸面目录已录入，按扫描页眉分段定位。所有页均运行本地文字识别，正文可能有漏字。已编 '+Object.keys(G).length+' 节，余 '+(297-Object.keys(G).length)+' 节待编。</p><p>第五卷部分相邻页倒序，阅读器默认按印刷顺序翻页。</p><p>资料从本站载入，手记保留在当前浏览器。复核记录保留尚待查证的原件与异文。<a href="./reviews.html" target="_blank" rel="noopener">查看逐节记录 ↗</a></p>'+Object.values(G).filter(x=>!S.limit||x.volume<S.v||x.volume===S.v&&x.chapter<=chapterLimit()).sort((a,b)=>a.id.localeCompare(b.id)).map(x=>ref(x.volume,x.pages[0],vol(x.volume)+' 第'+x.chapter+'章第'+x.section+'节 · '+esc(x.title)+'<br><small>'+esc(!T.checks?.[x.id]?x.status:x.status.includes('待独立复核')?'已完成章内抽签独立复核':x.id==='v02c01s01'?'已复读样板':'已另轮重点复核')+'</small>','link','immerse')).join(''));break
+ case 'about':modal('编校进度','<p>原著 7 卷 · 72 章 · 297 节 · 5,453 页</p><p>补充阅读 4 册 · 67 章 · 2,341 页。按原书编目，与原著缺卷分列。</p><p>纸面目录已录入，按扫描页眉分段定位。所有页均运行本地文字识别，正文可能有漏字。已编 '+Object.keys(G).length+' 节，余 '+(297-Object.keys(G).length)+' 节待编。</p><p>第五卷部分相邻页倒序，阅读器默认按印刷顺序翻页。</p><p>资料从本站载入，手记保留在当前浏览器。复核记录保留尚待查证的原件与异文。<a href="./reviews.html" target="_blank" rel="noopener">查看逐节记录 ↗</a></p>'+Object.values(G).filter(x=>!S.limit||x.volume<S.v||x.volume===S.v&&x.chapter<=chapterLimit()).sort((a,b)=>a.id.localeCompare(b.id)).map(x=>ref(x.volume,x.pages[0],vol(x.volume)+' 第'+x.chapter+'章第'+x.section+'节 · '+esc(x.title)+'<br><small>'+esc(!T.checks?.[x.id]?x.status:x.status.includes('待独立复核')?'已完成章内抽签独立复核':x.id==='v02c01s01'?'已复读样板':'已另轮重点复核')+'</small>','link','immerse')).join(''));break
  }
 })
 document.addEventListener('keydown',e=>{
