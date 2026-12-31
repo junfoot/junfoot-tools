@@ -77,7 +77,7 @@ function bindScan(){
  for(const b of document.querySelectorAll('.zoom button')){
   b.setAttribute('aria-label',+b.dataset.v>0?'放大原页':+b.dataset.v<0?'缩小原页':'重置原页缩放')
  }
- img.alt=loc(S.v,S.p)+' · 原书扫描页，选择文字可读校读稿'
+ img.alt=loc(S.v,S.p)+(book.extra?' · '+info[4]:' · 原书扫描页，选择文字可读校读稿')
  const failed=()=>{
   if(!img.isConnected||img.naturalWidth||$('.source .retryBox'))return
   const s=img.closest('.source')

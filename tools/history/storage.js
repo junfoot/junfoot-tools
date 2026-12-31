@@ -28,13 +28,19 @@ const readStore=(()=>{
   }
   return out
  }
- function position(x,k){
+ // 补读包与进度分开保存。浏览器可能只清理了 IndexedDB，旧页码要等同一版书重新导入后再打开。
+ function absentVolume(id){
+  const m=/^extra-(1[1-4])-[0-9a-f]{64}$/.exec(id)
+  return m&&!B[m[1]]?+m[1]:0
+ }
+ function position(x,k,absentId=''){
   if(!object(x)||!Number.isInteger(x.v)||!Number.isInteger(x.p))return
-  const b=B[x.v],n=b?.pagesInfo[x.p]
-  if(!n||x.p<1||k&&k!==b.id+':'+x.p||x.version&&x.version!==b.id)return
-  const a={v:x.v,p:x.p,mode:modes.has(x.mode)?x.mode:'immerse',version:b.id}
+  const b=B[x.v],n=b?.pagesInfo[x.p],version=b?.id||absentId
+  if(!n&&(!absentId||absentVolume(absentId)!==x.v||x.p>5000))return
+  if(x.p<1||k&&k!==version+':'+x.p||x.version&&x.version!==version)return
+  const a={v:x.v,p:x.p,mode:modes.has(x.mode)?x.mode:'immerse',version}
   const g=typeof x.context==='string'&&G[x.context]
-  if(g&&g.volume===x.v&&(g.id===n[5]||g.pages[1]===x.p||g.prefacePages?.includes(x.p)))a.context=g.id
+  if(n&&g&&g.volume===x.v&&(g.id===n[5]||g.pages[1]===x.p||g.prefacePages?.includes(x.p)))a.context=g.id
   for(const f of ['pos','img','x','y'])if(Number.isFinite(x[f])&&x[f]>=0)a[f]=x[f]
   for(const f of ['zoom','readZoom'])if(Number.isFinite(x[f])&&x[f]>=60&&x[f]<=240)a[f]=x[f]
   const z=x.focus
@@ -59,8 +65,10 @@ const readStore=(()=>{
  }
  function restoreProgress(raw){
   const p=position(raw)
-  if(!p)return
-  const obj={...fresh(),...p,started:!!raw.started}
+  const absent=Object.keys(raw.seen||{}).filter(absentVolume)
+  const missing=[11,12,13,14].includes(raw.v)&&!B[raw.v]&&Number.isInteger(raw.p)&&raw.p>=1&&raw.p<=5000
+  if(!p&&!missing)return
+  const obj={...fresh(),...p,started:!!p&&!!raw.started}
   delete obj.version
   if(Number.isInteger(raw.size)&&raw.size>=14&&raw.size<=28)obj.size=raw.size
   for(const f of ['limit','order','paused','collapsed'])if(typeof raw[f]==='boolean')obj[f]=raw[f]
@@ -69,6 +77,13 @@ const readStore=(()=>{
    const n=raw.seen?.[b.id],a=position(raw.spots?.[b.id])
    if(Number.isInteger(n)&&n>0&&n<=b.pages)obj.seen[b.id]=n
    if(a&&a.v===b.v)obj.spots[b.id]=a
+  }
+  for(const id of absent){
+   const n=raw.seen[id]
+   if(!Number.isInteger(n)||n<1||n>5000)continue
+   obj.seen[id]=n
+   const spot=position(raw.spots?.[id],id+':'+n,id)
+   if(spot)obj.spots[id]=spot
   }
   return obj
  }
@@ -100,7 +115,7 @@ const readStore=(()=>{
  function notice(){
   if(disabled)return '当前浏览器不允许本地存储。可继续阅读，请允许站点保存数据后重新打开。'
   if(damaged.size)return '本地记录有损坏，原值已保留。现在可只读浏览，先下载原记录，再从阅读手记恢复。'
-  return lastError
+  return lastError||(Object.keys(S.seen).some(absentVolume)?'补读包尚未载入，已保留阅读位置和手记。请在「年代与空档」重新导入同一补读包。':'')
  }
  function banner(){
   const home=document.querySelector('.wrap')
@@ -123,10 +138,10 @@ const readStore=(()=>{
      return state
     })
     if(!previous){banner();return false}
-    for(const b of Object.values(B)){
-     if(b.v===s.v&&!s.checkpoint)continue
-     if(previous.seen[b.id])s.seen[b.id]=previous.seen[b.id]
-     if(previous.spots[b.id])s.spots[b.id]=previous.spots[b.id]
+    for(const id of Object.keys(previous.seen)){
+     if(id===B[s.v].id&&!s.checkpoint)continue
+     s.seen[id]=previous.seen[id]
+     if(previous.spots[id])s.spots[id]=previous.spots[id]
     }
    }
    if(s.started&&!s.checkpoint){
@@ -286,7 +301,8 @@ const readStore=(()=>{
   const list=keys.map(k=>{
    const b=sameBook(k),p=Number(k.split(':')[1]),a=position(S.anchors[k],k)
    const copies=S.conflicts[k]
-   const title=(S.marks[k]?'★ ':'')+(b?.pagesInfo[p]?loc(b.v,p):'旧版本 '+esc(k))
+   const absent=absentVolume(k.split(':')[0])
+   const title=(S.marks[k]?'★ ':'')+(b?.pagesInfo[p]?loc(b.v,p):absent?'补读 · 待导入　PDF '+p:'旧版本 '+esc(k))
    const noteAt=position(S.noteAnchors[k],k)
    const split=S.marks[k]&&S.notes[k]&&noteAt&&a&&(a.context!==noteAt.context||a.focus?.line!==noteAt.focus?.line)
    const where=r=>r?.context&&G[r.context]&&tail(b.v,p)?' · 记录于第'+G[r.context].section+'节':''

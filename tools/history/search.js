@@ -27,6 +27,11 @@ const bookSearch=(()=>{
    '<p class="muted">'+intro+'</p><form class="row" id="form"><input class="grow" id="q" aria-label="搜索词" maxlength="100" placeholder="如 共同纲领、毛主席、西柏坡" value="'+esc(term)+'"><select id="scope" aria-label="范围"><option value="all">全库</option><option value="volume">本卷</option><option value="section">当前节</option><option value="external">外部补充</option></select><button class="primary">查找</button></form>'+
    '<small>检索起点　'+esc(loc(v,p))+(S.limit?' · 只看到当前章节':'')+'</small>'+
    (ask?askSection(origin):'')+'<div id="results" class="items" aria-live="polite"></div>')
+  if(B[v].extra){
+   $('#scope option[value=volume]').textContent='本书'
+   $('#scope option[value=section]').textContent='当前章'
+   $('#scope').value='volume'
+  }
   if(snapshot)$('#scope').value=snapshot.scope
   else if(ask&&inReader)$('#scope').value=G[sid]?'section':'volume'
   $('#form').onsubmit=e=>{e.preventDefault();run()}

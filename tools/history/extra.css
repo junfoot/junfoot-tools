@@ -1,0 +1,18 @@
+.timeline button.route{border-top:3px dashed #b78b71;color:#944631;background:#f1ede3}
+.timeline button.route:hover{background:#e8dfcf}
+.extraShelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:18px 0 26px}
+.extraBook{display:flex;align-items:center;gap:15px;line-height:1.55;padding:0;text-align:left;overflow-wrap:anywhere}
+.extraBook b{font:600 16px/1.55 var(--serif)}
+.extraBook small{display:block;font-size:12px;margin-top:5px}
+.extraCover{display:grid;place-content:center;color:#f7f0dc;background:#8b3828;letter-spacing:.11em;text-align:center;font:600 20px/1.4 var(--serif);box-shadow:inset 4px 0 0 #723526,1px 3px 8px #30241933;border-radius:2px}
+.extraBook .cover,.extraCover{flex:none;width:74px;aspect-ratio:.68;object-fit:cover}
+.extraIntro .extraCover{width:120px;font-size:28px}
+.extraBook:hover b{color:var(--jade);text-decoration:underline;text-underline-offset:5px}
+@media(max-width:1050px){.extraShelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+  .extraShelf{gap:20px 14px}
+  .extraBook{flex-direction:column;align-items:flex-start;gap:6px}
+  .extraBook b{font-size:15px}
+  .extraBook .cover,.extraBook .extraCover{width:90px;font-size:24px}
+  .extraIntro .extraCover{width:82px;font-size:21px}
+}

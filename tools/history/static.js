@@ -28,10 +28,15 @@ const staticReader = (() => {
   }
   async function get(request){
     const {pathname,searchParams}=new URL(request,root)
-    if(pathname==='/library')return data('library.json.gz')
+    if(pathname==='/library'){
+      const [library,local]=await Promise.all([data('library.json.gz'),extraBooks.load()])
+      Object.assign(library.books,local)
+      return library
+    }
     if(pathname==='/gallery')return data('gallery.json')
     if(pathname==='/text'){
       const volume=Number(searchParams.get('v'))
+      if(extraBooks.pdf(volume))return extraBooks.text(volume,Number(searchParams.get('p')))
       const name='text/'+volume+'.json.gz'
       const page=(await data(name))[searchParams.get('p')]
       if(!page) throw Error('未找到这一页')
@@ -42,7 +47,10 @@ const staticReader = (() => {
       if(!search) {
         const lib=await data('library.json.gz')
         const index=await data('search.json.gz')
-        search??=window.createShanheSearch(lib,index)
+        if(!search){
+          extraBooks.addIndex(index)
+          search=window.createShanheSearch(lib,index)
+        }
         files.delete('search.json.gz')
       }
       return search(searchParams)
@@ -64,8 +72,10 @@ const staticReader = (() => {
     state.promise=(async()=>{
       const [pdf,index]=await Promise.all([import('./pdfjs/pdf.js'),data('volumes.json')])
       pdf.GlobalWorkerOptions.workerSrc=resolve('pdfjs/worker.js')
-      const {length,parts}=index.books[v], size=index.chunkSize
+      const local=extraBooks.pdf(v)
+      const {length,parts}=local?{length:local.size}:index.books[v], size=index.chunkSize
       async function part(i){
+        if(local)return new Uint8Array(await local.slice(i*size,(i+1)*size).arrayBuffer())
         const raw=await bytes('books/'+v+'/'+i+'.bin',AbortSignal.any([signal,AbortSignal.timeout(60000)]))
         if(raw.length!==Math.min(length-i*size,size)) throw Error('原书分块长度错误')
         const digest=await crypto.subtle.digest('SHA-256',raw)

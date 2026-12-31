@@ -1,7 +1,7 @@
 'use strict'
 const $=q=>document.querySelector(q), main=$('#main'),sheet=$('#sheet')
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[x])
-const cn='〇一二三四五六七八九十', vol=v=>'第'+cn[v]+'卷', key='shanhe-reader-1'
+const cn='〇一二三四五六七八九十', vol=v=>B?.[v]?.short||'第'+cn[v]+'卷', key='shanhe-reader-1'
 let B,G,T,S=readStore.load(key),wide=false,book,info,g,tab='人物',zoom=100,context='',timer,historyStack=[],request=0
 let scrollSave=0
 function save(){
@@ -25,6 +25,7 @@ const ref=(v,p,t='',cls='cite',mode='scan')=>btn('go',t||'PDF '+p,[v,p,cls==='ci
 const jump=x=>relatedLink(g,x,false)
 function loc(v,p){
  let [n,c,s,title,state]=B[v].pagesInfo[p]
+ if(B[v].extra)return vol(v)+(c?'／第'+c+'章':'')+'／PDF '+p
  return vol(v)+(c?'／第'+(cn[c]||'十'+cn[c-10])+'章':'')+(tail(v,p)?'／第'+cn[tail(v,p).section]+'节末、'+(s?'第'+cn[s]+'节':'后续内容'):s?'／第'+cn[s]+'节':'')+(n?'／'+(state.includes('推定')||state.includes('定位')?'约':'')+n+' 页':'')+'／PDF '+p
 }
 function cite(ps,v=g?.volume||2,owner=g){
@@ -65,8 +66,9 @@ function home(){
  clearSearchTools()
  returnPoint=null
  sheet.close();document.body.className='';historyStack=[];context='';g=null;let b=B[S.v],a=b.pagesInfo[S.p]
- main.innerHTML='<div class="wrap"><section class="hero">'+mountain()+'<div class="label">'+(S.started?'继续阅读':'从第二卷封面读起')+'</div><h1>'+(S.started?esc(a[3]):esc(b.name)+'　'+esc(b.sub))+'</h1><div>'+loc(S.v,S.p)+'</div><div class="row">'+btn('resume',S.started?'接着读　→':'开始阅读　→','','primary')+(S.started?'':btn('readSection','直接读第一章','v02c01s01'))+btn('notes','阅读手记')+'</div></section><div class="sectionTitle"><h2>中華人民共和國史</h2><small>本站藏书　7 卷 · 5,453 页　'+btn('about','版本与编校')+'</small></div><div class="shelf">'+Object.values(B).map(x=>btn('volume','<img alt="'+x.name+' 封面" src="'+scan(x.v,1,240)+'"><b>'+x.name+'</b><span>'+vol(x.v)+' · '+x.years+'</span><span>'+x.author+'　'+(S.seen[x.id]?'读至 PDF '+S.seen[x.id]:'')+'</span>',x.v,'book')).join('')+'</div><div class="sectionTitle"><h2>年代与空档</h2><small>虚线处缺卷，前史仍可检索</small></div><div class="timeline">'+Array.from({length:10},(_,i)=>B[i+1]?btn('volume',vol(i+1)+'<br>'+B[i+1].years,i+1):'<span>缺'+vol(i+1)+'<br>'+({0:'1953 以前',6:'1969—1971',8:'1977—1978'})[i]+'</span>').join('')+'</div><hr class="rule"><div class="sectionTitle"><h2>循题而读</h2>'+btn('explore','人物、年表与地点　→')+'</div><div class="topics">'+T.topics.map(([t,s],i)=>btn('topic','<h3>'+t+'　↗</h3><small>'+s+'</small>',i,'topic')).join('')+'</div><small>专题提供原文章节路径。全书 '+Object.keys(G).length+' 节可随文阅读。阅读进度与手记仅保存在当前浏览器，可在「阅读手记」中导出。</small></div>'
+ main.innerHTML='<div class="wrap"><section class="hero">'+mountain()+'<div class="label">'+(S.started?'继续阅读':'从第二卷封面读起')+'</div><h1>'+(S.started?esc(a[3]):esc(b.name)+'　'+esc(b.sub))+'</h1><div>'+loc(S.v,S.p)+'</div><div class="row">'+btn('resume',S.started?'接着读　→':'开始阅读　→','','primary')+(S.started?'':btn('readSection','直接读第一章','v02c01s01'))+btn('notes','阅读手记')+'</div></section><div class="sectionTitle"><h2>中華人民共和國史</h2><small>本站藏书　7 卷 · 5,453 页　'+btn('about','版本与编校')+'</small></div><div class="shelf">'+Object.values(B).filter(x=>!x.extra).map(x=>btn('volume','<img alt="'+x.name+' 封面" src="'+scan(x.v,1,240)+'"><b>'+x.name+'</b><span>'+vol(x.v)+' · '+x.years+'</span><span>'+x.author+'　'+(S.seen[x.id]?'读至 PDF '+S.seen[x.id]:'')+'</span>',x.v,'book')).join('')+'</div><div class="sectionTitle"><h2>年代与空档</h2><small>虚线处缺卷，前史仍可检索</small></div><div class="timeline">'+Array.from({length:10},(_,i)=>B[i+1]?btn('volume',vol(i+1)+'<br>'+B[i+1].years,i+1):'<span>缺'+vol(i+1)+'<br>'+({0:'1953 以前',6:'1969—1971',8:'1977—1978'})[i]+'</span>').join('')+'</div><hr class="rule"><div class="sectionTitle"><h2>循题而读</h2>'+btn('explore','人物、年表与地点　→')+'</div><div class="topics">'+T.topics.map(([t,s],i)=>btn('topic','<h3>'+t+'　↗</h3><small>'+s+'</small>',i,'topic')).join('')+'</div><small>专题提供原文章节路径。全书 '+Object.keys(G).length+' 节可随文阅读。阅读进度与手记仅保存在当前浏览器，可在「阅读手记」中导出。</small></div>'
  if(validAnchor(S.checkpoint))$('.hero .row').insertAdjacentHTML('afterbegin',btn('resumeMain','回读正文 · '+vol(S.checkpoint.v)+' PDF '+S.checkpoint.p,'','primary'))
+ window.extraBooks?.shelf()
  readStore.banner()
  window.scrollTo(0,0)
 }
@@ -160,10 +162,12 @@ document.addEventListener('input',e=>{
  })
 })
 function volume(v){
+ if(B[v].extra)return extraBooks.volume(B[v])
  let b=B[v], [t,s,...ps]=T.intro[v]
  modal(vol(v)+'　'+b.name,'<div class="flex"><img class="cover" src="'+scan(v,1,240)+'"><div><b>'+b.sub+'</b><p>'+b.author+'　'+b.years+'</p><small>'+b.publisher+' · '+b.year+'<br>ISBN '+b.isbn+' · '+b.pages+' 页</small><div class="row">'+btn('volumeRead',S.seen[b.id]?'继续阅读':'从封面读起',v,'primary')+(S.seen[b.id]?btn('fromCover','从封面读起',v):'')+'</div></div></div><hr class="rule"><h3>'+t+'</h3><p>'+s+'</p><small>'+(volRead(v)?'已通读 · 校读与外部核查分列':'据卷首、目录或后记初读，待通卷核实')+'</small><div>'+cite(ps,v)+'</div>'+readVolume(v)+toc(b,false)+fold('版本信息','<p>'+esc(b.edition)+'</p>'))
 }
 function toc(b,reading=true){
+ if(b.extra)return extraBooks.toc(b,reading)
  let h='<div class="toc"><small>'+vol(b.v)+'　'+b.years+'</small><h3>'+b.name+'</h3>',inner='',title='',open=false
  const link=(p,name,n,cls='')=>ref(b.v,p,(n?'<small>'+n+'</small>':'')+name,cls+(reading&&!g&&b.v===S.v&&S.p===p&&name!=="章首页"?' here':''),!reading||S.mode==='immerse'?'immerse':Object.values(G).some(q=>q.volume===b.v&&q.pages[0]===p)?'guide':'scan')
  h+=fold('书前页',[[1,'封面'],[2,'封底'],[3,'扉页'],[4,'版权页'],[5,'總序'],...(b.v===6?[[8,'序言']]:[]),[b.toc,'纸面目录']].map(([p,t])=>link(p,t,'PDF '+p)).join(''))
@@ -263,7 +267,7 @@ async function transcript(){
  try{a=await get('/text?v='+S.v+'&p='+S.p)}
  catch(e){el.textContent='';readingFailure(el,'本页文字',transcript);return}
  if(!el.isConnected)return
- el.innerHTML='<div class="label">'+loc(S.v,S.p)+'</div><p class="muted">'+(a.status||'本地 OCR 可能有错字、漏行或栏序错误。请与原图对照。')+'</p>'+a.blocks.map(b=>'<p id="'+esc(b.id)+'" class="'+(b.type==='脚注'?'note':'')+'">'+noteTurn(b.prevNote,'接注 '+b.number+'，回上页',b.sid)+(b.type==='标题'?'<b>'+esc(b.text)+'</b>':esc(b.text).replace(/\[(\d+)\]/g,(_,n)=>footButton(b,n)))+noteTurn(b.nextNote,'接读下页注释 →',b.sid)+'</p>').join('')+ref(S.v,S.p,'对照原页 →')
+ el.innerHTML='<div class="label">'+loc(S.v,S.p)+'</div><p class="muted">'+(a.status||'本地 OCR 可能有错字、漏行或栏序错误。请与原图对照。')+'</p>'+a.blocks.map(b=>'<p id="'+esc(b.id)+'" class="'+(b.type==='脚注'?'note':'')+'">'+noteTurn(b.prevNote,'接注 '+b.number+'，回上页',b.sid)+(book.extra?esc(b.text):b.type==='标题'?'<b>'+esc(b.text)+'</b>':esc(b.text).replace(/\[(\d+)\]/g,(_,n)=>footButton(b,n)))+noteTurn(b.nextNote,'接读下页注释 →',b.sid)+'</p>').join('')+ref(S.v,S.p,'对照原页 →')
  if(el.dataset.scroll)el.scrollTop=+el.dataset.scroll
  if(el.isConnected&&el.dataset.noteTarget){
   const note=document.getElementById(el.dataset.noteTarget)
@@ -287,6 +291,7 @@ function readingIntro(a){
  return '<section class="firstRead"><div class="label">初读 · 编辑导读</div>'+splitIntro(a.firstRead).map(s=>'<p>'+esc(s)+'</p>').join('')+cite(a.firstReadRefs,a.volume)+'<br><a href="./reviews.html#'+esc(a.id)+'" target="_blank" rel="noopener">本节复核记录与待核事项 ↗</a></section>'
 }
 function guide(){
+ if(book.extra)return extraBooks.guide(book,S.p)
  if(!g&&volRead(S.v)){
   const h=readVolume(S.v,S.p)
   if(h)return '<h2>'+esc(info[3])+'</h2>'+ref(S.v,S.p,'读原页','primary')+btn('volume','本卷概览',S.v)+h+auditItems(S.v,S.p)
@@ -308,6 +313,7 @@ function cardList(cards){
  return regular.join('')+[...groups].map(([label,rows])=>fold(esc(label)+' · '+rows.length+' 条',rows.map(c=>card(c)).join(''))).join('')
 }
 function side(kind){
+ if(book.extra)return extraBooks.side(book,S.p)
  let a='<h3>随页资料</h3><small>'+loc(S.v,S.p)+'</small><p>'+info[3]+'</p>'
  const end=tail(S.v,S.p)
  if(end)a+='<p class="muted">两节共页，按节查看资料。</p>'+[end,starts(S.v,S.p)].filter(Boolean).map(x=>btn('section','第'+cn[x.section]+'节导读',x.id,x===g?'primary':'')).join('')
@@ -832,16 +838,17 @@ function mountBookPage(carry=''){
  const desk=$('.desk')
  if(S.readZoom)zoom=S.readZoom
  desk.className='desk immersive'
- const intro=bookPageContent()+volumeNotes(S.v,S.p)+(S.p===book.toc&&!S.limit?checkNotes(Object.keys(T.checks||{}).filter(n=>!G[n]&&(n.startsWith('第')?n.startsWith(vol(S.v).slice(0,-1)):S.v===2))):'')
+ const intro=book.extra?'':bookPageContent()+volumeNotes(S.v,S.p)+(S.p===book.toc&&!S.limit?checkNotes(Object.keys(T.checks||{}).filter(n=>!G[n]&&(n.startsWith('第')?n.startsWith(vol(S.v).slice(0,-1)):S.v===2))):'')
  const key='book:'+S.v+'@'+S.p
  const st=S.focus?.key===key&&S.focus.paperFirst?S.focus:{key,top:0,open:[],paperFirst:true,carry}
- desk.innerHTML=paperMarkup(S.v,S.p)+'<aside class="companion volumePage" data-volume="'+S.v+'" data-page="'+S.p+'"><div class="readHeader">随页阅读</div><div class="inset">'+pageBrief(S.v,S.p,null,st)+fold('本页资料与对读',intro)+'</div></aside>'
- $('.zoom small').textContent='随原书翻页'
+ desk.innerHTML=paperMarkup(S.v,S.p)+'<aside class="companion volumePage" data-volume="'+S.v+'" data-page="'+S.p+'"><div class="readHeader">随页阅读</div><div class="inset">'+(book.extra?extraBooks.brief(book,S.p):pageBrief(S.v,S.p,null,st)+fold('本页资料与对读',intro))+'</div></aside>'
+ $('.zoom small').textContent=book.extra?info[4]:'随原书翻页'
  $('.bar .dir').style.display='block'
  const panel=desk.querySelector('.companion')
  if(st.carry)panel.querySelector('.readHeader').textContent='随文伴读'
  S.focus=st
  bindDrawer(panel,st)
+ if(book.extra)extraBooks.bind(panel,st)
  const details=[...panel.querySelectorAll('details')]
  for(const [i,el] of details.entries()){
   if(st.ready)el.open=st.open.includes(i)
