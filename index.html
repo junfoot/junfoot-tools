@@ -6,7 +6,228 @@
   <meta name="theme-color" content="#102a27">
   
   <link rel="icon" href="./favicon.svg?v=3cdc5da2b736">
-  <link rel="stylesheet" href="./shell/main.css?v=f1264dc9c051">
+  <style>* { box-sizing: border-box }
+[hidden] { display: none !important }
+:root {
+  color-scheme: light;
+  --ink: #102a27;
+  --accent: #ffdc79;
+  --paper: #f6f9f7;
+  --soft: #d1e6e1;
+  font: 15px/1.4 system-ui, "Microsoft Yahei", sans-serif;
+}
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--ink);
+  color: white;
+}
+body.music { --ink: #111922; --paper: #0c1015; --accent: #79f4ce }
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(8px, 2vw, 36px);
+  padding: calc(8px + env(safe-area-inset-top)) max(3vw, env(safe-area-inset-right)) 8px max(3vw, env(safe-area-inset-left));
+  box-shadow: 0 1px 3px #0002;
+  z-index: 1;
+}
+h1, a, button, nav, .actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+h1 { margin: 0; font-size: 16px; letter-spacing: .2px }
+svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+h1 svg { width: 26px; height: 26px; color: var(--accent) }
+nav {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  gap: 4px;
+}
+a, button {
+  font: inherit;
+  font-weight: 550;
+  min-height: 44px;
+  justify-content: center;
+  padding: 6px 13px;
+  cursor: pointer;
+  border: 0;
+  border-radius: 10px;
+  text-decoration: none;
+  background: transparent;
+  color: var(--soft);
+  touch-action: manipulation;
+}
+a:hover, button:hover { background: #ffffff16 }
+a[aria-current] { color: #142c26; background: var(--accent); font-weight: 750 }
+:focus-visible { outline: 3px solid #fff; outline-offset: -3px; box-shadow: inset 0 0 0 5px #17736b }
+.actions { gap: 2px; font-size: 14px }
+.actions > :is(button,a) { min-width: 44px; padding: 5px 8px; gap:5px }
+#offline { border:1px solid #d6f7ef3d }
+#offline[aria-busy="true"] { cursor:progress; opacity:.7 }
+#bytes { font-variant-numeric:tabular-nums; color:var(--soft) }
+nav a[aria-current] { box-shadow:inset 0 -3px 0 #0002 }
+#stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background: var(--paper);
+  color: #153b35;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+iframe { display: block; border: 0; width: 100%; height: 100% }
+#loading, #failure {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  background: var(--paper);
+  text-align: center;
+  overflow: auto;
+  z-index: 1;
+}
+.music #stage { color: white }
+#failure :is(p,h2) { width: 100%; margin: 0 }
+#failure :is(a,button) { background: #21544b; color: #fff }
+#notice {
+  position: fixed;
+  bottom: max(12px,env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 18px;
+  width: max-content;
+  max-width: 92vw;
+  color: white;
+  background: #142d2af5;
+  border-radius: 12px;
+  box-shadow: 0 3px 18px #0003;
+  pointer-events: none;
+  z-index: 2;
+}
+@media (max-width: 1280px) {
+  #bytes { display:none }
+  nav a { padding-inline:10px }
+  header { gap:10px }
+}
+@media (max-width: 1140px) {
+  header { gap: 8px }
+  nav a { padding-inline: 9px }
+  nav svg, #offline .verb { display: none }
+}
+@media (min-width: 701px) and (max-width: 974px) {
+  h1 .suffix { display: none }
+  header { padding-inline: max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right)) }
+  nav a { padding-inline: 6px; font-size: 14px }
+}
+@media (max-width: 700px) {
+  header {
+    flex-wrap: wrap;
+    gap: 0;
+    padding: env(safe-area-inset-top) max(7px,env(safe-area-inset-right)) 4px max(7px,env(safe-area-inset-left));
+  }
+  h1 { font-size: 14px; gap: 5px }
+  h1 svg { width: 20px; height: 20px }
+  .actions { font-size: 13px; margin-left: auto }
+  nav { order: 3; width: 100%; gap: 1px }
+  nav a {
+    flex: 1 0 auto;
+    padding-inline: 2px;
+    min-height: 40px;
+    font-size: 15px;
+    border-radius: 8px;
+  }
+}
+@media (max-width: 700px) and (max-height: 450px) {
+  header { padding-bottom: 2px }
+  .actions > :is(button,a), nav a { min-height: 36px }
+}
+@media (max-width: 448px), (min-width:701px) and (max-width:850px) {
+  nav a span { display:none }
+  nav a::after { content:attr(data-short) }
+  nav svg { display:block; width:17px; height:17px }
+  nav a { font-size:14px; gap:4px }
+}
+@media (max-width: 374px) {
+  h1 .suffix { display:none }
+  .actions > :is(button,a) { padding-inline:4px }
+}
+@media (max-width: 310px) {
+  h1 span, nav svg { display: none }
+}
+dialog {
+  border:0; border-radius:18px; padding:0; width:min(470px,94vw);
+  max-height:90vh; max-height:90dvh; overflow:auto; overscroll-behavior:contain;
+  color:#183732; background:#fff; box-shadow:0 18px 65px #06191455;
+}
+dialog::backdrop { background:#081b19a6 }
+dialog form { display:flex; align-items:center; justify-content:space-between; padding:7px 12px 7px 22px; border-bottom:1px solid #dde9e4; position:sticky; top:0; background:#fff }
+dialog h2 { margin:0; font-size:19px }
+dialog h3 { font-size:16px; margin:18px 0 6px }
+dialog p { font-size:14px; line-height:1.7; margin:6px 0; color:#405956 }
+dialog .content { padding:0 22px 18px }
+dialog details { border-top:1px solid #dde9e4 }
+dialog summary { cursor:pointer; padding:13px 4px; font-weight:600; color:#195848; min-height:46px }
+dialog details p { margin:0 4px 16px }
+dialog summary:hover { color:#14785e }
+dialog :focus-visible { outline-color:#17695e; box-shadow:none }
+dialog button, dialog select { min-height:44px; padding:8px 12px; font-size:15px; border-radius:9px; color:#12483e; background:#edf5f2; cursor:pointer }
+dialog button:hover { background:#d8ece5 }
+#closeSettings { font-size:26px; line-height:1; width:44px; background:none }
+#manage, #confirmClear > div { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 }
+#manage label { width:100%; font-size:14px; font-weight:600 }
+#manage select { flex:1; font:inherit; font-size:16px; max-width:100%; border:1px solid #a1b7b2; background:white }
+#reviewClear { color:#96301e; background:#fff1ed }
+#confirmClear > div { justify-content:flex-end }
+#erase { background:#9f311f; color:white }
+#dataStatus { color:#176052; font-weight:600 }
+@media (max-height:450px) {
+  dialog { width:min(660px,96vw) }
+  dialog form { padding-block:0 }
+}
+@media (forced-colors:active) {
+  nav a[aria-current] { border:2px solid LinkText }
+  :focus-visible { outline:3px dashed Highlight }
+}
+
+@media (max-width:545px),(min-width:701px) and (max-width:960px){
+ nav a span,nav svg{display:none}
+ nav a::after{content:attr(data-short)}
+ nav a{font-size:14px;padding-inline:2px}
+}
+@media(max-width:349px){nav a{font-size:13px}}
+
+#downloads { border-top:1px solid #dde9e4; padding-bottom:16px }
+#downloads #offline {
+  margin-top:12px; background:#195848; color:white; flex-wrap:wrap; white-space:normal;
+}
+#downloads #offline:hover { background:#12483e }
+#downloads #bytes { display:inline; color:#e1f3ee }
+#downloads #notice {
+  position:static; transform:none; margin-top:8px; width:auto; box-shadow:none;
+  padding:8px 12px; background:#edf5f2; color:#12483e; font-size:14px;
+}
+</style>
   <title>junfoot的工具箱</title>
 <meta name="description" content="跟练体态课、练习口琴与调音、查看鸦片战争时空地图、阅读毛选七卷。在线版另有山河纪读。">
 <meta name="robots" content="noindex,nofollow,noarchive">
@@ -31,11 +252,7 @@
 <a href="#maoxuan" tabindex="0" title="按卷阅读 388 篇文章，查看注释、图录与年表，检索原文并定位到段落。" aria-label="毛选七卷" data-short="毛选"><svg aria-hidden="true" viewBox="0 0 24 24"><path d='M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20'/></svg><span>毛选七卷</span></a>
 <a href="#history" tabindex="0" title="七卷原著与四册补充阅读，支持随文解读、历史图像、全文检索与阅读手记。" aria-label="山河纪读" data-short="伴读"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h14v15H6a2 2 0 0 1-2-2zM18 5a2 2 0 1 1 4 0v3h-4M4 16h14M8 9h6M8 12h4"/></svg><span>山河纪读</span></a></nav>
     <div class="actions">
-      <a id="offline" href="./downloads/junfootTools.html" download="junfootTools.html" aria-label="下载整个工具箱离线版" title="下载整个工具箱">
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
-        <span><span class="verb">下载</span>四项离线包</span><small id="bytes"></small>
-      </a>
-      <button type="button" id="settings" aria-label="使用说明与本机数据" title="使用说明与本机数据" aria-haspopup="dialog">
+      <button type="button" id="settings" aria-label="工具箱设置与离线下载" title="工具箱设置与离线下载" aria-haspopup="dialog">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h7m5 0h6M3 12h2m5 0h11M3 18h11m5 0h2"/><circle cx="12.5" cy="6" r="2.5"/><circle cx="7.5" cy="12" r="2.5"/><circle cx="16.5" cy="18" r="2.5"/></svg>
       </button>
     </div>
@@ -73,15 +290,392 @@
         <div><button id="cancelClear" type="button">取消</button><button type="button" id="erase">确认清除</button></div>
       </div>
       <p id="dataStatus" role="status"></p>
-      <details><summary>下载与离线使用</summary><p id="offlineHelp"></p></details>
+      <section id="downloads" aria-labelledby="downloadTitle">
+        <h3 id="downloadTitle">下载与离线使用</h3>
+        <p id="offlineHelp">包含训练学院、音迹调音器、鸦片战争时空地图（含原书）和毛选七卷，不含山河纪读和本机记录。下载后用浏览器打开 junfootTools.html。</p>
+        <a id="offline" href="./downloads/junfootTools.html" download="junfootTools.html" aria-label="下载整个工具箱离线版" title="下载整个工具箱">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        <span>下载四工具离线包</span><small id="bytes"></small>
+      </a>
+      </section>
       <details><summary>在地图中阅读原书</summary><p>《天朝的崩溃：鸦片战争再研究》已随地图收录。在「鸦片战争时空地图」中打开「原书查阅」，即可按章节阅读、检索原文、查看图表和注释。</p></details>
       <details><summary>麦克风与隐私</summary><p>调音器只在你主动开启后使用麦克风。声音在本机分析，不保存录音。离开调音器后停止监听。</p></details>
     </div>
   </dialog>
   <script id="catalog" type="application/json">{"offline":false,"downloadBytes":40517572,"tools":[{"category":"运动","description":"学习 43 个动作，选择日常课与专项课，结合人体图谱、动作分解和原理课练习。","enabled":true,"icon":"move","id":"posture","keywords":["奶龙体态课","跟练","体态","训练","健身"],"name":"奶龙身体训练学院","offline":true,"order":10,"path":"tools/posture/index.html","permissions":["fullscreen","screen-wake-lock"],"ready":"#model","shortName":"训练学院","version":"2.0.0"},{"category":"音频","description":"练习口琴压音或通用单音调音，查看音名、频率与音分曲线。可先试用无录音演示。","enabled":true,"icon":"wave","id":"tuner","keywords":["音高","口琴"],"name":"音迹调音器","offline":true,"order":20,"path":"tools/tuner/index.html","permissions":["microphone"],"ready":"#start","shortName":"调音器","version":"1.2.0"},{"category":"历史","description":"沿时间轴查阅 732 条事件，对照茅海建《天朝的崩溃》原文、注释和图表。","enabled":true,"icon":"map","id":"atlas","keywords":["地图","历史"],"name":"鸦片战争时空地图","offline":true,"order":30,"path":"tools/atlas/index.html","permissions":[],"ready":"#detail:not(:empty)","shortName":"战争地图","version":"1.3.0"},{"category":"阅读","description":"按卷阅读 388 篇文章，查看注释、图录与年表，检索原文并定位到段落。","enabled":true,"icon":"book","id":"maoxuan","keywords":["书架","阅读"],"name":"毛选七卷","offline":true,"order":40,"path":"tools/maoxuan/index.html","permissions":[],"ready":"#vol option:nth-child(2), main [role=alert]","shortName":"毛选","version":"1.2.0"},{"category":"历史","description":"七卷原著与四册补充阅读，支持随文解读、历史图像、全文检索与阅读手记。","enabled":true,"icon":"history","id":"history","keywords":["历史","伴读"],"name":"山河纪读","offline":false,"order":50,"path":"tools/history/index.html","permissions":[],"ready":"#main[data-started]","shortName":"伴读","version":"1.0.0"}]}</script>
   
-  <script src="./shell/loader.js?v=9f80ee0aebb5"></script>
-  <script src="./shell/preferences.js?v=ea3406155e51"></script>
-  <script src="./shell/main.js?v=6cfc4df80cc3"></script>
+  <script>// Each frame owns its document. An exit failure cannot interrupt the shell's route change.
+class ToolHost {
+  constructor(catalog) {
+    this.stage = document.getElementById('stage')
+    this.catalog = catalog
+    this.records = new Map()
+    this.active = null
+    this.loading = document.getElementById('loading')
+    this.failure = document.getElementById('failure')
+    this.openLink = document.getElementById('standalone')
+    document.getElementById('retry').onclick = () => this.retry()
+    document.addEventListener('visibilitychange', () => {
+      this.call(this.active, document.hidden ? 'pause' : 'resume')
+    })
+    window.addEventListener('pagehide', () => this.call(this.active, 'pause'))
+    window.addEventListener('pageshow', e => {
+      if (e.persisted) this.call(this.active, 'resume')
+    })
+  }
+
+  call(record, method) {
+    if (!record || !record.ready) return
+    try {
+      const target = record.frame.contentWindow
+      const api = target.junfootTool
+      if (typeof api?.[method] === 'function') {
+        Promise.resolve(api[method]()).catch(error => console.warn(record.tool.id, method, error))
+      } else {
+        const name = {activate:'activateTool', resume:'activateTool', deactivate:'leaveTool',
+                      pause:'leaveTool', destroy:'destroyTool'}[method]
+        if (name) target.dispatchEvent(new target.Event(name))
+      }
+    } catch (error) {
+      // A frame that navigated away may no longer be accessible.
+      console.warn(record.tool.id, method, error)
+    }
+  }
+
+  drop(record) {
+    if (!record) return
+    clearTimeout(record.timer)
+    clearTimeout(record.poll)
+    this.call(record, 'destroy')
+    this.records.delete(record.tool.id)
+    record.frame.remove()
+    if (this.active === record) this.active = null
+  }
+
+  fail(record, text) {
+    if (this.records.get(record.tool.id) !== record) return
+    clearTimeout(record.timer)
+    clearTimeout(record.poll)
+    this.call(record, 'deactivate')
+    record.frame.hidden = true
+    record.error = text
+    record.ready = false
+    this.paint(record)
+  }
+
+  paint(record) {
+    if (this.active !== record) return
+    this.loading.hidden = !!(record.error || record.ready)
+    this.loading.textContent = '正在打开' + record.tool.name + '…'
+    this.failure.hidden = !record.error
+    this.stage.setAttribute('aria-busy', String(!this.loading.hidden))
+    if (record.error) {
+      this.failure.querySelector('p').textContent = record.error
+      this.openLink.hidden = this.catalog.offline
+      if (!this.openLink.hidden) this.openLink.href = record.tool.path
+    }
+  }
+
+  async loaded(record) {
+    if (this.records.get(record.tool.id) !== record || record.error) return
+    try {
+      const win = record.frame.contentWindow
+      const doc = win.document
+      if (doc.URL === 'about:blank') return
+      const expected = this.catalog.offline ? 'about:srcdoc'
+          : new URL(record.tool.path, document.baseURI).href.split('#')[0]
+      if (doc.URL.split('#')[0] !== expected) throw Error('窗口已离开原工具')
+      if (win.__junfootLoadFailed) throw Error('页面资源加载失败')
+      if (record.tool.ready && !doc.querySelector(record.tool.ready)) {
+        if (doc.documentElement.dataset.junfoot !== record.tool.id) {
+          throw Error('未找到工具页面')
+        }
+        record.poll = setTimeout(() => this.loaded(record), 80)
+        return
+      }
+      if (record.initialized === doc) return
+      record.initialized = doc
+      await win.junfootTool?.initialize?.()
+      if (this.records.get(record.tool.id) !== record || record.error) return
+      clearTimeout(record.timer)
+      record.ready = true
+      this.call(record, this.active === record && !document.hidden ? 'activate' : 'deactivate')
+      this.paint(record)
+    } catch {
+      this.fail(record, '页面或资源未能正常加载，请检查文件或网络后重试。')
+    }
+  }
+
+  create(tool) {
+    const frame = document.createElement('iframe')
+    frame.id = tool.id
+    frame.title = tool.name
+    if (tool.permissions.length) frame.allow = tool.permissions.join('; ')
+    const record = {frame, tool, ready:false}
+    this.records.set(tool.id, record)
+    this.active = record
+    this.paint(record)
+    frame.addEventListener('load', () => this.loaded(record))
+    frame.addEventListener('error', () => this.fail(record, '工具加载失败，请重试。'))
+    record.timer = setTimeout(() => this.fail(record, '工具载入超时。可重新加载或切换工具。'), 30000)
+    try {
+      if (this.catalog.offline) {
+        const item = document.getElementById('doc-' + tool.id)
+        frame.srcdoc = JSON.parse(item.textContent)
+      } else {
+        frame.src = tool.path
+      }
+      this.stage.append(frame)
+    } catch {
+      this.fail(record, '工具内容不可用，请检查文件是否完整。')
+    }
+  }
+
+  show(tool) {
+    const previous = this.active
+    if (previous?.tool.id === tool.id) return
+    if (previous) {
+      // Save the reader's scroll position before display:none resets its viewport.
+      this.call(previous, 'deactivate')
+      previous.frame.hidden = true
+    }
+    let record = this.records.get(tool.id)
+    if (record && record.ready) {
+      // An interrupted navigation must never leave two visible tools.
+      try {
+        if (!record.frame.contentDocument) throw Error('不可访问')
+      } catch {
+        this.drop(record)
+        record = null
+      }
+    }
+    if (!record) return this.create(tool)
+    this.active = record
+    record.frame.hidden = !!record.error
+    this.paint(record)
+    if (!record.error) this.call(record, 'activate')
+  }
+
+  retry() {
+    if (!this.active) return
+    const tool = this.active.tool
+    this.drop(this.active)
+    this.show(tool)
+  }
+}
+</script>
+  <script>'use strict'
+function bindPreferences(host, catalog) {
+  const byId = id => document.getElementById(id)
+  const dialog = byId('preferences')
+  const scope = byId('scope')
+  const status = byId('dataStatus')
+  const size = catalog.downloadBytes ? (catalog.downloadBytes/1e6).toFixed(1)+' MB' : ''
+  byId('bytes').textContent=size
+  const tip='四工具离线版 '+size+'，保存为 junfootTools.html'
+  byId('offline').title=tip
+  byId('offline').setAttribute('aria-label','下载四工具离线包 · '+size)
+
+  const items = {
+    posture: {local:['mf.studio.v2']},
+    maoxuan: {local:['position','large','appearance'].map(key=>'junfoot:maoxuan:v1:'+key),session:['junfoot:maoxuan:v1:session']}
+  }
+  const choose=confirm=>{
+    byId('manage').hidden=confirm
+    byId('confirmClear').hidden=!confirm
+  }
+  byId('settings').onclick=()=>{
+    status.textContent=''
+    choose(false)
+    host.call(host.active,'pause')
+    dialog.showModal()
+    dialog.scrollTop=0
+  }
+  dialog.onclose=()=>{
+    if(!document.hidden)host.call(host.active,'resume')
+    byId('settings').focus({preventScroll:true})
+  }
+  byId('reviewClear').onclick=()=>{
+    byId('clearWarning').textContent='确认清除「'+scope.selectedOptions[0].textContent+'」？相关工具将重置，清除后无法恢复。其他站点数据不会被删除。'
+    status.textContent=''
+    choose(true)
+    byId('cancelClear').focus()
+  }
+  byId('cancelClear').onclick=()=>{
+    choose(false)
+    byId('reviewClear').focus()
+  }
+  byId('erase').onclick=()=>{
+    const ids=scope.value==='all'?Object.keys(items):[scope.value]
+    const active=host.active?.tool
+    const operations=[]
+    try {
+      for (const id of ids) {
+        for (const [type,keys] of Object.entries(items[id])) {
+          const storage=type==='local'?localStorage:sessionStorage
+          for (const key of keys) {storage.getItem(key);operations.push({storage,key})}
+        }
+      }
+      // Detach first so late progress saves cannot restore the removed keys.
+      for(const id of ids)host.drop(host.records.get(id))
+      for(const {storage,key} of operations)storage.removeItem(key)
+      if(operations.some(({storage,key})=>storage.getItem(key)!=null))throw Error('retained')
+      status.textContent='已清除所选数据。其他标签页如仍打开，可能再次写入记录。'
+    } catch {
+      status.textContent='浏览器限制了本机存储，未能确认全部清除。请检查浏览器的站点数据设置。'
+    } finally {
+      if(active && !host.active)host.show(active)
+      choose(false)
+      scope.focus()
+    }
+  }
+}
+</script>
+  <script>'use strict'
+;(() => {
+  const byId = id => document.getElementById(id)
+  const catalog = JSON.parse(byId('catalog').textContent)
+  const host = new ToolHost(catalog)
+  const nav = document.querySelector('nav')
+  const download = byId('offline')
+  const notice = byId('notice')
+  const theme = document.querySelector('meta[name=theme-color]')
+  let noticeTimer
+  bindPreferences(host,catalog)
+  const showNotice = (message, delay=5500) => {
+    clearTimeout(noticeTimer)
+    if (byId('preferences').open) download.after(notice)
+    else document.body.append(notice)
+    notice.textContent = message
+    notice.hidden = false
+    if (byId('preferences').open) notice.scrollIntoView({block:'nearest'})
+    noticeTimer = setTimeout(() => notice.hidden = true, delay)
+  }
+
+  function route() {
+    const tool = catalog.tools.find(item => item.id === location.hash.slice(1)) || catalog.tools[0]
+    if (host.active?.tool.id !== tool.id) notice.hidden = true
+    document.title = tool.name + ' · junfoot的工具箱'
+    document.body.classList.toggle('music',tool.id === 'tuner')
+    theme.content = tool.id === 'tuner' ? '#111922' : '#102a27'
+    for (const a of nav.querySelectorAll('a')) {
+      if (a.hash === '#' + tool.id) {
+        a.setAttribute('aria-current','page')
+        a.scrollIntoView({block:'nearest',inline:'nearest'})
+      } else a.removeAttribute('aria-current')
+    }
+    host.show(tool)
+  }
+  nav.addEventListener('click', e => {
+    const a = e.target.closest('a')
+    if (a && a.hash === location.hash && host.active?.error) {
+      e.preventDefault()
+      host.retry()
+    }
+  })
+  nav.addEventListener('keydown',e=>{
+    const links=Array.from(nav.querySelectorAll('a'))
+    const index=links.indexOf(e.target)
+    if(index<0 || e.ctrlKey || e.altKey || e.metaKey)return
+    const next={ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:links.length-1}[e.key]
+    if(next==null)return
+    e.preventDefault()
+    links[(next+links.length)%links.length].focus()
+  })
+  window.addEventListener('hashchange',route)
+
+  // The offline top-level document owns its media permission. Only handle a
+  // real click on this build's active tuner button. No parent auto-start.
+  if (catalog.offline && location.protocol === 'file:') {
+    window.junfootRequestMic = async (click, constraints) => {
+      const record = host.active
+      const view = record?.frame.contentWindow
+      const start = record?.frame.contentDocument?.getElementById('start')
+      if (record?.tool.id !== 'tuner' || record.frame.hidden || !record.tool.permissions.includes('microphone')
+          || document.hidden || !start || view.location.href !== 'about:srcdoc'
+          || !(click instanceof view.MouseEvent) || !click.isTrusted || click.type !== 'click'
+          || click.currentTarget !== start || !start.contains(click.target)
+          || navigator.userActivation?.isActive === false || !constraints?.audio) {
+        throw new DOMException('请在调音器中手动开启麦克风。','NotAllowedError')
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({audio:{
+        echoCancellation:false, noiseSuppression:false, autoGainControl:false
+      }})
+      if (host.active !== record || record.frame.hidden || document.hidden) {
+        stream.getTracks().forEach(t => t.stop())
+        throw new DOMException('调音器已切出。','AbortError')
+      }
+      return stream
+    }
+  }
+
+  // Build-time bookends + inert library reproduce the pristine package, never
+  // the live DOM, user input, or running frames.
+  let linkTimer
+  if (catalog.offline) download.removeAttribute('href')
+  download.tabIndex = 0
+  download.setAttribute('role','link')
+  download.onkeydown = e => {
+    if (e.key === 'Enter' && !download.hasAttribute('href')) {
+      e.preventDefault()
+      download.click()
+    }
+  }
+  let lastDownload = -Infinity
+  download.onclick = async e => {
+    if (download.hasAttribute('aria-busy') || performance.now() - lastDownload < 1600) return e.preventDefault()
+    lastDownload = performance.now()
+    if (!catalog.offline) {
+      e.preventDefault()
+      download.setAttribute('aria-busy','true')
+      showNotice('正在检查离线包 · '+byId('bytes').textContent)
+      const controller=new AbortController()
+      const timer=setTimeout(()=>controller.abort(),12000)
+      try {
+        // Let the browser stream the file to disk instead of buffering the entire download in JS.
+        const r=await fetch(download.href,{method:'HEAD',cache:'no-store',signal:controller.signal})
+        const length=r.headers.get('Content-Length')
+        if(r.status!==405 && (!r.ok||(!r.headers.has('Content-Encoding') && length && +length!==catalog.downloadBytes)))throw Error()
+        const link=document.createElement('a')
+        link.href=download.href
+        link.download=download.download
+        download.after(link)
+        link.click()
+        link.remove()
+        lastDownload=performance.now()
+      } catch {
+        lastDownload=-Infinity
+        showNotice('无法取得四工具离线包，请检查网络或刷新页面后重试。')
+        return
+      } finally {
+        clearTimeout(timer)
+        download.removeAttribute('aria-busy')
+      }
+    }
+    if (catalog.offline && !download.hasAttribute('href')) {
+      try {
+        const [head,tail] = JSON.parse(byId('bookends').textContent)
+        const blob = new Blob([head, byId('library').innerHTML, tail],{type:'text/html;charset=utf-8'})
+        if (blob.size!==catalog.downloadBytes)throw Error()
+        download.href = URL.createObjectURL(blob)
+      } catch {
+        e.preventDefault()
+        lastDownload=-Infinity
+        showNotice('无法创建本机副本，请直接复制原来的离线 HTML。')
+        return
+      }
+    }
+    if (catalog.offline) {
+      clearTimeout(linkTimer)
+      linkTimer = setTimeout(() => {
+        URL.revokeObjectURL(download.href)
+        download.removeAttribute('href')
+      },60000)
+    }
+    showNotice('已请求保存四工具离线包（'+byId('bytes').textContent+'），可在下载列表查看进度。',3200)
+  }
+  route()
+})()
+</script>
 </body>
 </html>
