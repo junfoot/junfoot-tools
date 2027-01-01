@@ -229,7 +229,7 @@ dialog .dialoghead button{min-width:40px;min-height:40px}
 .companion .onward{margin-top:18px}
 .pageArchive .readThrough>div:first-child{border-top:0}
 .pageBrief[hidden]+.current{padding-top:9px}
-@media(max-width:850px) and (min-height:501px), (max-width:600px){
+@media(max-width:850px) and (min-height:501px), (max-width:499px), (max-width:600px) and (orientation:portrait){
  .desk.immersive:not(.collapsed){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 64px}
  .desk.immersive.inspecting:not(.collapsed){grid-template-rows:minmax(0,52fr) minmax(0,48fr)}
  .paperColumn .source{padding:5px 4px 10px}
@@ -281,7 +281,7 @@ dialog .dialoghead button{min-width:40px;min-height:40px}
 .studyText .link{display:block;text-align:left;white-space:normal;line-height:1.65}
 .studyText details{border-bottom:1px solid var(--line)}
 .studyText summary{color:var(--jade);padding:9px 0}
-@media(max-width:850px) and (min-height:501px), (max-width:600px){
+@media(max-width:850px) and (min-height:501px), (max-width:499px), (max-width:600px) and (orientation:portrait){
  .desk.immersive:not(.inspecting):not(.collapsed):has(.pageBrief.accompanied){grid-template-rows:minmax(0,1fr) clamp(108px,20vh,176px)}
  .immersive:not(.inspecting) .pageBrief.accompanied{grid-template-rows:32px minmax(0,1fr);height:100%;align-content:start;gap:0 5px}
  .immersive:not(.inspecting) .companion .inset:has(.accompanied){height:100%}
@@ -316,7 +316,7 @@ dialog .dialoghead button{min-width:40px;min-height:40px}
 .nextOnSheet small{color:var(--jade);font-size:13px}
 .nextOnSheet p{margin:2px 0;font:500 1em/1.65 var(--serif)}
 .shortStory{display:none}
-@media(max-width:850px) and (min-height:501px), (max-width:600px){
+@media(max-width:850px) and (min-height:501px), (max-width:499px), (max-width:600px) and (orientation:portrait){
  .immersive:not(.inspecting) .autoReading:has(.story+.story){margin:0}
  .immersive:not(.inspecting) .autoReading:has(.story+.story) :is(h4,p){display:none}
  .immersive:not(.inspecting) .autoReading:has(.story+.story) .shortStory{display:inline;line-height:1.58}
@@ -348,6 +348,165 @@ dialog.guideWait{width:min(90vw,22rem);padding:1.5rem}dialog.guideWait p{margin:
 @media(max-width:600px){
  .extraIntro .extraCover{width:82px;font-size:20px}
  .book .extraCover{font-size:clamp(17px,5.6vw,28px)}
+}
+</style><style>/* Keep the book shelf, reading modes and inspection controls separate. */
+.wrap .hero{margin-bottom:12px}
+.shelfNav{display:flex;align-items:center;padding:4px 10px;margin:0 0 25px;background:#fffef9;border:1px solid var(--line);border-radius:8px}
+.shelfNav button{min-height:40px;padding-inline:14px;color:var(--jade);font-weight:500}
+.shelfNav button+button{border-left:1px solid var(--line);border-radius:0}
+.shelfNav button:last-child{color:var(--red);margin-left:auto;border-left:0}
+.shelfNav button:last-child::after{content:' ↓'}
+.wrap .sectionTitle{scroll-margin-top:16px}
+.readingTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 20px}
+.readingTools button{border:1px solid var(--line);color:var(--jade);min-height:42px}
+.readingLines button{display:block;text-align:left;width:100%;padding:12px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.readingLines small{display:block;color:var(--jade);font-weight:bold}
+.reader .bar{flex:none;flex-wrap:nowrap}
+.reader .bar .choices{flex:none;flex-wrap:nowrap}
+.reader .bar button{white-space:nowrap}
+.reader .bar .location{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.readingTitle,.bar [data-a=modeMenu]{display:none}
+.bar .choices [data-a=moreModes]{color:var(--jade);font-weight:600}
+.bar .backToResults{border:1px solid #bbc8ba;min-height:35px;text-decoration:none;color:var(--jade)}
+.bar [data-a=mark][aria-pressed=true]{background:#f3e7d8}
+.source[role=region]:focus,.guide[role=region]:focus{outline:3px solid var(--jade);outline-offset:-3px}
+.pageContentShortcut{position:fixed;right:12px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:4;background:var(--jade);color:#fff}
+.pageContentShortcut:not(:focus){clip-path:inset(50%);pointer-events:none}
+.reader #toast{bottom:calc(68px + env(safe-area-inset-bottom));width:max-content;max-width:92vw;pointer-events:none}
+@media(max-height:300px) and (orientation:landscape){
+  #sheet:has(#form){padding:8px 14px;max-height:94dvh}
+  #sheet:has(#form) .dialoghead{top:-8px;padding:1px 0;margin:0}
+  #sheet:has(#form) h2{margin:0;font-size:18px}
+  #sheet:has(#form) .muted{margin:0 0 6px;font-size:13px}
+  #sheet #results{margin:4px 0}
+}
+@media(max-width:1150px){
+  .reader .bar [data-a=cards],.reader .bar [data-a=options]{display:none!important}
+  .reader .bar:has(.backToResults) .dir{display:none!important}
+  .reader .bar:has([data-a=returnReading]) [data-a=back]{display:none}
+  .reader .bar:has([data-a=returnReading]) [data-a=returnReading]{font-size:0}
+  .reader .bar:has([data-a=returnReading]) [data-a=returnReading]::before{content:'← 回读';font-size:13px}
+}
+@media(max-width:850px){
+  .reader header{height:48px;padding:0 90px 0 10px}
+  .reader header .ask,.reader .bar .location,.reader .bar .choices [data-a=mode]{display:none}
+  .reader .bar .readingTitle{
+    display:block;position:absolute;left:48px;top:0;line-height:48px;font-family:var(--serif);
+    font-size:14px;max-width:calc(100vw - 238px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+  }
+  .reader header .search{color:var(--jade);font-size:13px;padding-inline:7px;border:none;white-space:nowrap}
+  .reader .bar{min-height:48px;padding:0 8px;justify-content:space-between;gap:6px}
+  .reader .bar .choices{gap:8px;padding:0;background:none}
+  .reader .bar .choices [data-a=modeMenu]{display:block;min-width:69px}
+  .reader .bar .choices [data-a=moreModes]{background:#edf1e9;min-width:48px}
+  .reader .bar [data-a=mark],.reader .bar [data-a=note]{
+    display:block!important;position:absolute;top:5px;right:48px;min-height:38px;width:38px
+  }
+  .reader .bar [data-a=mark]{font-size:0!important;color:var(--red)}
+  .reader .bar [data-a=mark]::before{content:'☆';font:24px/1 var(--serif)}
+  .reader .bar [data-a=mark][aria-pressed=true]::before{content:'★'}
+  .reader .bar [data-a=note]{right:6px;padding-inline:2px!important;color:var(--jade)}
+  .reader .bar .grow{display:block}
+  .reader .turnbar{padding:3px 7px max(3px,env(safe-area-inset-bottom));min-height:48px}
+  .reader .turnbar button{font-size:14px;min-height:40px}
+  .reader .turnbar input{padding-block:3px}
+}
+@media(max-width:600px){
+  .shelfNav{padding:2px;margin-bottom:18px;justify-content:space-between}
+  .shelfNav button{padding:4px 6px;font-size:13px}
+  .shelfNav button:last-child{margin:0}
+  .hero .row{margin-top:12px;gap:4px}
+  .hero .row button{margin:0;padding:8px;font-size:13px}
+  .readingTools{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reader .bar .dir{margin-left:4px}
+  .reader .bar .choices{gap:5px}
+}
+@media(max-width:365px){
+  .reader .bar .readingTitle{max-width:calc(100vw - 188px)}
+  .reader header .search{font-size:0;min-width:36px;text-align:center}
+  .reader header .search::before{content:'检索';font-size:13px}
+  .reader .bar{padding-inline:4px;gap:3px}
+  .shelfNav button{padding-inline:4px;font-size:12px}
+  .hero .row button{padding:6px}
+}
+@media(max-height:500px),(max-width:360px){
+  .reader header{height:42px}
+  .reader .bar{min-height:42px;padding-block:0}
+  .reader .bar .readingTitle{line-height:42px}
+  .reader .bar [data-a=mark],.reader .bar [data-a=note]{top:2px}
+  .reader .turnbar{min-height:43px;padding-block:2px max(2px,env(safe-area-inset-bottom))}
+  .reader .turnbar button{min-height:38px;padding-block:3px}
+}
+
+/* The true hit band always stays on the PDF line. A numbered, non-overlapping
+   button in the left margin provides a second target for small headings. */
+.folio button.lit,.folio button.byPage.lit{border-left:4px solid var(--jade);background:#6aa38322;box-shadow:inset 0 1px #21674e55,inset 0 -1px #21674e55}
+.folio button[data-pin]{
+  width:32px;height:32px;border-radius:50%;border:1px solid var(--jade);background:#fffef8;color:var(--jade);
+  font:13px/1 system-ui,sans-serif;left:-35px;z-index:1
+}
+.immersive .paperColumn .source:has([data-pin]){padding-left:38px}
+.folio button[data-pin]:hover,.folio button[data-pin]:focus-visible{background:#e5efe4}
+.folio button[data-pin][aria-pressed=true]{color:white;background:var(--jade)}
+.folio button[data-pin]:focus-visible{outline:2px solid var(--red);outline-offset:0}
+@media(max-width:820px){.folio button[data-pin]{width:30px;height:30px}}
+.companion .current{line-height:1.75;overflow-wrap:anywhere}
+.companion .current .label,.companion .current>small{font:13px/1.5 "Microsoft YaHei",sans-serif;color:#87482e;letter-spacing:0}
+.companion .current p{margin:7px 0 10px}
+.companion .current h3{margin:0;font-size:1.18em;line-height:1.4}
+.companion .lineActions{display:flex;gap:5px;margin-bottom:12px;font-size:14px;color:var(--jade)}
+.lineActions strong{margin-right:auto}
+.companion .lineActions button{min-height:36px;font-size:14px;padding:4px 8px}
+.lineActions button.lineClose{font:22px/1 system-ui,sans-serif;margin:0;min-width:34px}
+.companion .originalText .lineExcerpt{padding:10px 13px;max-height:18em;overflow:auto}
+.readingDetail .label{color:var(--red);letter-spacing:0}
+.reader .desk.largeReading:not(.collapsed){grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
+.largeReading .current{max-width:38em;margin:auto}
+@media(max-width:850px),(max-height:500px){
+  .reader .immersive .paperColumn .zoom{padding:1px}
+  .reader .immersive .paperColumn .zoom button{padding:1px 10px;min-height:31px}
+  .reader .companion .inset{padding:0 4% 22px;line-height:1.65}
+  .reader .companion .current{padding:4px 0 0;font-size:var(--size)}
+  .reader .companion .current h3{font-size:1.08em}
+  .reader .companion .current p{line-height:1.65;margin:4px 0}
+  .reader .companion .lineActions{gap:4px;margin:0 0 4px}
+  .reader .companion .lineActions button{min-height:32px;padding:3px 8px}
+  .reader .companion .readHeader [role=tab]{min-height:34px;padding:4px 2px;font-size:13px}
+  .reader .companion .drawerClose{min-height:33px;padding:3px}
+  .reader .companion .drawerClose,.reader .companion .readHeader{white-space:nowrap}
+}
+@media(max-width:850px) and (min-height:501px),(max-width:499px),(max-width:600px) and (orientation:portrait){
+  .reader .desk.immersive.inspecting:not(.collapsed){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,48fr) minmax(0,52fr)}
+  .reader .desk.immersive.inspecting.largeReading:not(.collapsed){grid-template-rows:minmax(0,24fr) minmax(0,76fr)}
+  .reader .immersive:not(.inspecting) .companion .inset{padding:0 12px}
+}
+@media(max-height:540px) and (max-width:600px){
+  .reader .companion .current h3{font-size:1em}
+  .reader .companion .current p{line-height:1.55}
+}
+/* In a 568 × 320 window the surrounding toolkit leaves the reader 236px.
+   Share the title row with the toolbar, keeping every control reachable. */
+@media(min-width:500px) and (max-width:850px) and (max-height:300px) and (orientation:landscape){
+  .reader header{margin-bottom:-42px}
+  .reader header :is(.brand,.search){position:relative;z-index:1}
+  .reader .bar{margin:0 142px 0 44px;padding:0;gap:4px;background:transparent;border:0}
+  .reader .bar .readingTitle{position:static;flex:1;min-width:0;max-width:none;line-height:38px;text-align:center}
+  .reader .bar .grow{display:none}
+  .reader header .search{font-size:0;min-width:42px;text-align:center;padding-inline:4px}
+  .reader header .search::before{content:'检索';font-size:13px}
+  .reader .bar .dir{margin-left:0}
+  .reader .bar .choices{gap:3px}
+  .reader .bar .backToResults{padding-inline:4px}
+  .reader .companion .lineActions button{padding-inline:6px}
+  .reader .companion .current h3{font-size:1em}
+  .reader .companion .current p{line-height:1.55}
+}
+@media(min-width:500px) and (max-width:600px) and (max-height:500px) and (orientation:landscape){
+  .reader .split{flex-direction:row}
+  .reader .split>*{height:100%}
+  .reader .split .guide{padding:10px}
+  .reader .immersive .paperColumn .zoom button{padding-inline:7px}
+  .reader .immersive .paperColumn .source{padding-block:3px}
 }
 </style><meta name="referrer" content="no-referrer"><meta name="description" content="七卷原著与四册补充阅读，支持随文解读、历史图像、全文检索与阅读手记。">
 <meta name="robots" content="noindex,nofollow,noarchive">
@@ -1536,6 +1695,7 @@ function home(){
  main.innerHTML='<div class="wrap"><section class="hero">'+mountain()+'<div class="label">'+(S.started?'继续阅读':'从第二卷封面读起')+'</div><h1>'+(S.started?esc(a[3]):esc(b.name)+'　'+esc(b.sub))+'</h1><div>'+loc(S.v,S.p)+'</div><div class="row">'+btn('resume',S.started?'接着读　→':'开始阅读　→','','primary')+(S.started?'':btn('readSection','直接读第一章','v02c01s01'))+btn('notes','阅读手记')+'</div></section><div class="sectionTitle"><h2>中華人民共和國史</h2><small>本站藏书　7 卷 · 5,453 页　'+btn('about','版本与编校')+'</small></div><div class="shelf">'+Object.values(B).filter(x=>!x.extra).map(x=>btn('volume','<img alt="'+x.name+' 封面" src="'+scan(x.v,1,240)+'"><b>'+x.name+'</b><span>'+vol(x.v)+' · '+x.years+'</span><span>'+x.author+'　'+(S.seen[x.id]?'读至 PDF '+S.seen[x.id]:'')+'</span>',x.v,'book')).join('')+'</div><div class="sectionTitle"><h2>年代与空档</h2><small>虚线处缺卷，前史仍可检索</small></div><div class="timeline">'+Array.from({length:10},(_,i)=>B[i+1]?btn('volume',vol(i+1)+'<br>'+B[i+1].years,i+1):'<span>缺'+vol(i+1)+'<br>'+({0:'1953 以前',6:'1969—1971',8:'1977—1978'})[i]+'</span>').join('')+'</div><hr class="rule"><div class="sectionTitle"><h2>循题而读</h2>'+btn('explore','人物、年表与地点　→')+'</div><div class="topics">'+T.topics.map(([t,s],i)=>btn('topic','<h3>'+t+'　↗</h3><small>'+s+'</small>',i,'topic')).join('')+'</div><small>专题提供原文章节路径。全书 '+Object.keys(G).length+' 节可随文阅读。阅读进度与手记仅保存在当前浏览器，可在「阅读手记」中导出。</small></div>'
  if(validAnchor(S.checkpoint))$('.hero .row').insertAdjacentHTML('afterbegin',btn('resumeMain','回读正文 · '+vol(S.checkpoint.v)+' PDF '+S.checkpoint.p,'','primary'))
  window.extraBooks?.shelf()
+ studyUI.shelf()
  readStore.banner()
  window.scrollTo(0,0)
 }
@@ -1653,7 +1813,7 @@ function toc(b,reading=true){
  }
  flush();return h+'</div>'
 }
-function go(v,p,mode='scan',push=true,requested='',restoring=false,checking=false,step=0){
+function go(v,p,mode='scan',push=true,requested='',restoring=false,checking=false,step=0,pageJump=false){
  const carry=step===1&&mode==='immerse'?crossingTo(v,p):''
  if(!B[v]||!Number.isInteger(p)||p<1||!B[v].pagesInfo[p])return msg('没有这一页')
  if(staticReader.page(v,p,requested,carry,()=>go(...arguments))){
@@ -1683,6 +1843,7 @@ function go(v,p,mode='scan',push=true,requested='',restoring=false,checking=fals
  Object.assign(S,{v,p,mode,context,started:true})
  if(!returnPoint)S.seen[book.id]=p
  reader(carry);save()
+ if(step||pageJump)studyUI.pageFocus(step)
 }
 function back(){
  if(returnPoint&&historyStack.length<=returnPoint.depth+1)return returnReading()
@@ -1704,7 +1865,7 @@ function restoreScroll(y=0,z=0,x=0){
 function reader(carry=''){
  document.body.className='reader';document.documentElement.style.setProperty('--size',S.size+'px')
  let modes=[['immerse','沉浸'],['scan','原页'],['guide','导读'],['split','并排'],['text','文字']]
- main.innerHTML='<div class="bar">'+btn('back','← 返回')+btn('toc','目录','','mobile dir')+'<span class="location">'+vol(S.v)+' · '+(info[1]?'第'+info[1]+'章':'')+(g?.prefacePages?.includes(S.p)?' 章引':g?' 第'+g.section+'节':info[2]?' 第'+info[2]+'节':'')+'　'+(info[0]?(info[4].includes('推定')?'约':'')+'印 '+info[0]:'')+'</span><span class="grow"></span><div class="choices">'+modes.filter(([k])=>['immerse','scan'].includes(k)).map(([k,t])=>btn('mode',t,k,k===S.mode?'active':'')).join('')+btn('moreModes',({guide:'导读',split:'并排',text:'文字'})[S.mode]||'更多 ▾')+'</div>'+btn('mark',S.marks[cur()]?'★ 已存':'☆ 书签','','red')+btn('note','笔记')+btn('cards','资料','','mobile cards')+btn('options','设置')+'</div><div class="desk '+(wide?'wide':'')+'"><aside class="left">'+(S.mode==='immerse'?'':toc(book))+'</aside><div class="center '+(S.mode==='guide'?'reading':S.mode)+'">'+(['scan','split'].includes(S.mode)?original():'')+(['text','guide','split'].includes(S.mode)?'<article class="guide">'+(S.mode==='text'?'正在读取…':guide())+'</article>':'')+'</div><aside class="right">'+(S.mode==='immerse'?'':side())+'</aside></div>'
+ main.innerHTML='<div class="bar">'+btn('back','← 返回')+btn('toc','目录','','mobile dir')+'<span class="location">'+vol(S.v)+' · '+(info[1]?'第'+info[1]+'章':'')+(g?.prefacePages?.includes(S.p)?' 章引':g?' 第'+g.section+'节':info[2]?' 第'+info[2]+'节':'')+'　'+(info[0]?(info[4].includes('推定')?'约':'')+'印 '+info[0]:'')+'</span><span class="grow"></span><div class="choices">'+modes.map(([k,t])=>btn('mode',t,k,k===S.mode?'active':'')).join('')+studyUI.modeMenu()+'</div>'+btn('mark',S.marks[cur()]?'★ 已存':'☆ 书签','','red')+btn('note','笔记')+btn('cards','资料','','mobile cards')+btn('options','设置')+'</div><div class="desk '+(wide?'wide':'')+'"><aside class="left">'+(S.mode==='immerse'?'':toc(book))+'</aside><div class="center '+(S.mode==='guide'?'reading':S.mode)+'">'+(['scan','split'].includes(S.mode)?original():'')+(['text','guide','split'].includes(S.mode)?'<article class="guide">'+(S.mode==='text'?'正在读取…':guide())+'</article>':'')+'</div><aside class="right">'+(S.mode==='immerse'?'':side())+'</aside></div>'
  main.insertAdjacentHTML('beforeend','<div class="turnbar" role="navigation" aria-label="原书翻页">'+btn('prev','‹　上一页')+'<label class="nums">PDF <input aria-label="PDF 页序" id="page" type="number" min="1" max="'+book.pages+'" value="'+S.p+'"><small> / '+book.pages+'</small></label>'+btn('next','下一页　›','','primary')+'</div>')
  const seq=S.order?book.order.indexOf(S.p):S.p-1
  $('.turnbar [data-a=prev]').disabled=seq===0
@@ -1718,9 +1879,9 @@ function reader(carry=''){
   if(!Number.isInteger(n)||n<1||n>book.pages){
    e.target.value=S.p;msg('请输入 1 至 '+book.pages+' 的 PDF 页码');return
   }
-  if(n!==S.p)go(S.v,n,S.mode==='immerse'?'immerse':'scan')
+  if(n!==S.p)go(S.v,n,studyUI.pageMode(),true,'',false,false,0,true)
  }
- $('#page').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
+ $('#page').onkeydown=studyUI.pageKey
  bookControls()
  $('.left .here')?.scrollIntoView({block:'center'})
 }
@@ -1741,7 +1902,7 @@ async function transcript(){
  try{a=await get('/text?v='+S.v+'&p='+S.p)}
  catch(e){el.textContent='';readingFailure(el,'本页文字',transcript);return}
  if(!el.isConnected)return
- el.innerHTML='<div class="label">'+loc(S.v,S.p)+'</div><p class="muted">'+(a.status||'本地 OCR 可能有错字、漏行或栏序错误。请与原图对照。')+'</p>'+a.blocks.map(b=>'<p id="'+esc(b.id)+'" class="'+(b.type==='脚注'?'note':'')+'">'+noteTurn(b.prevNote,'接注 '+b.number+'，回上页',b.sid)+(book.extra?esc(b.text):b.type==='标题'?'<b>'+esc(b.text)+'</b>':esc(b.text).replace(/\[(\d+)\]/g,(_,n)=>footButton(b,n)))+noteTurn(b.nextNote,'接读下页注释 →',b.sid)+'</p>').join('')+ref(S.v,S.p,'对照原页 →')
+ el.innerHTML='<div class="label">'+loc(S.v,S.p)+'</div><p class="muted">'+(a.status||(a.blocks.length?'本地 OCR 可能有错字、漏行或栏序错误。请与原图对照。':'本页没有可用文字，请对照原页。'))+'</p>'+a.blocks.map(b=>'<p id="'+esc(b.id)+'" class="'+(b.type==='脚注'?'note':'')+'">'+noteTurn(b.prevNote,'接注 '+b.number+'，回上页',b.sid)+(book.extra?esc(b.text):b.type==='标题'?'<b>'+esc(b.text)+'</b>':esc(b.text).replace(/\[(\d+)\]/g,(_,n)=>footButton(b,n)))+noteTurn(b.nextNote,'接读下页注释 →',b.sid)+'</p>').join('')+ref(S.v,S.p,'对照原页 →')
  if(el.dataset.scroll)el.scrollTop=+el.dataset.scroll
  if(el.isConnected&&el.dataset.noteTarget){
   const note=document.getElementById(el.dataset.noteTarget)
@@ -1815,6 +1976,7 @@ function returnReading(){
  stopChecking()
  historyStack.length=Math.min(historyStack.length,Math.max(0,r.depth||0))
  openReadingAnchor(r,false)
+ studyUI.focus('回读')
 }
 function resizeScan(delta){
  const el=$('.source'),paper=$('.folio'),old=zoom
@@ -2041,6 +2203,7 @@ function mountImmersion(samePage=false,carry=''){
  const questions=parts.map(i=>'<button type="button" data-pick="'+i+'">'+esc(a.parts[i][0])+'</button>').join('')
  let lines=[],contexts=null,matches=null
  function clearLine(){
+  studyUI.reset(paper)
   delete state.line;delete state.choice;delete state.expanded
   state.explicit=false
   for(const b of paper.querySelectorAll('.lit')){
@@ -2103,6 +2266,7 @@ function mountImmersion(samePage=false,carry=''){
     option.onclick=()=>show(line,+option.dataset.pick)
    }
   }
+  studyUI.annotation(current,b,i,label)
   showEvidence(i??parts[0],i==null?parts.slice(1):parts.filter(j=>j!==i))
   if(!restoring){
    questionBox.open=false
@@ -2191,6 +2355,11 @@ function mountImmersion(samePage=false,carry=''){
    $('.immersive .zoom small').textContent='本页可直接阅读原书'
    brief.querySelector('.readHint').textContent='本页暂无可点选段落，资料可按需展开。'
   }
+  studyUI.paragraphs(paper,blocks,k=>{
+   if(!lines.some(x=>x.k===k))return '同页另一节'
+   matches??=book.extra?extraBooks.matches(a,lines):ReadingMatch.pick(a,p,lines,parts)
+   return mapped?.[k]!=null?'段落关联':matches.get(k)?.kind||'本页导读'
+  })
   const target=state.targetLine
   delete state.targetLine
   if(target!=null){
@@ -2469,9 +2638,7 @@ function bookControls(){
   $('.foldReader').setAttribute('aria-expanded',String(!S.collapsed))
   warmNextPage(source)
  }
- if(S.mode!=='text')tab.querySelector('.choices').insertAdjacentHTML('beforeend',btn('mode','文字','text','directText'))
- tab.querySelector('[data-a=moreModes]').title='导读、并排、文字和其他操作'
- tab.querySelector('[data-a=moreModes]').setAttribute('aria-label','更多阅读方式与工具')
+ studyUI.toolbar(tab)
  mountSearchTools()
  if(S.mode==='guide'){
   $('.turnbar [data-a=prev]').textContent='‹ 上一原页'
@@ -2556,6 +2723,7 @@ function switchReadingMode(mode){
  if(S.mode==='immerse'&&mode==='immerse')S.collapsed=false
  S.mode=mode;S.img=y;S.x=x;S.pos=pos
  sheet.close();reader();restoreScroll(pos,y,x);save()
+ studyUI.pageFocus(0)
 }
 function openRelated(el){
  const [v,p,mode]=el.dataset.v.split(',')
@@ -3269,7 +3437,7 @@ const bookSearch=(()=>{
   }
   if(snapshot)$('#scope').value=snapshot.scope
   else if(ask&&inReader)$('#scope').value=G[sid]?'section':'volume'
-  $('#form').onsubmit=e=>{e.preventDefault();run()}
+  studyUI.bindQuery($('#form'),$('#q'),$('#results'),()=>serial++,run)
   $('#scope').onchange=()=>run()
   for(const el of sheet.querySelectorAll('[data-question-page]')){
    el.onclick=()=>{
@@ -3309,7 +3477,7 @@ const bookSearch=(()=>{
     const replace=last?.origin===state.origin&&atTarget()
     const expanded=Array.from(sheet.querySelectorAll('.askSection details'),d=>d.open)
     last={...state,index,item,expanded,scroll:sheet.scrollTop}
-    go(item.v,item.p,'scan',!replace,G[item.sid]?item.sid:'')
+    go(item.v,item.p,'scan',!replace,G[item.sid]?item.sid:'',false,true)
    }
   }
   el.querySelector('[data-hit="'+index+'"]')?.focus({preventScroll:true})
@@ -3406,6 +3574,7 @@ const bookSearch=(()=>{
  }
  async function scanHit(item){
   const source=$('.source'),img=source.querySelector('img'),tools=source.querySelector('.zoom')
+  studyUI.focus('命中「'+last.q+'」')
   const hint=document.createElement('button')
   hint.className='cite hitText'
   hint.textContent='看命中文字'
@@ -3460,6 +3629,7 @@ const bookSearch=(()=>{
    $('.bar').prepend(button)
   }
   const item=atTarget()
+  if(item&&S.mode==='text')studyUI.focus('命中「'+last.q+'」')
   if(item&&S.mode==='scan'&&$('.source')&&!$('.hitText'))scanHit(item)
  }
  return {clear,mount,textHit,open,run}
@@ -3813,6 +3983,7 @@ window.extraBooks=(()=>{
         target.classList.toggle('lit',active)
         target.setAttribute('aria-pressed',String(active))
       }
+      studyUI.syncPins(paper)
       st.line=i
       if(!row)return
       selected.innerHTML='<div class="storyLabel">第 '+(i+1)+' 段<button type="button">收起段落</button></div>'+
@@ -3836,6 +4007,7 @@ window.extraBooks=(()=>{
         save()
       }
     })
+    studyUI.paragraphs(paper,data.blocks,()=>'原页文字')
     show(data.blocks[st.line]?.vertical?st.line:undefined)
     if(st.top&&!panel.scrollTop)panel.scrollTop=st.top
   }
@@ -3845,6 +4017,288 @@ window.extraBooks=(()=>{
     if(el?.dataset.a==='extraTimeline')timeline(book,S.p)
   })
   return {shelf,volume,toc,scopes,exploreChapter,section,ask,automatic,study,matches,original,evidence,text,timeline,side,panels,guide,opening,bindOpening}
+})()
+</script><script>'use strict'
+// Pair the original PDF targets and the reading controls without changing the
+// stored block index, version key, search index or any imported annotations.
+const studyUI=(()=>{
+  const modes=[
+    ['immerse','沉浸','对照原页与段落解读'],
+    ['scan','原页','只看原书扫描页'],
+    ['text','文字','查找文字与脚注'],
+    ['guide','导读','通读本节讲解'],
+    ['split','并排','原页与整节导读对照']
+  ]
+  let observer
+  function shelf(){
+    observer?.disconnect()
+    const groups=[['.shelf','原著 7 卷'],['.extraShelf','补读 4 册'],['.timeline','查看年代空档']]
+    const nav=document.createElement('div')
+    nav.className='shelfNav'
+    nav.setAttribute('role','navigation')
+    nav.setAttribute('aria-label','馆藏与年代')
+    for(const [selector,label] of groups){
+      const books=$(selector)
+      if(!books)continue
+      const section=books.previousElementSibling
+      const button=document.createElement('button')
+      button.textContent=label
+      button.onclick=()=>{
+        const heading=section.querySelector('h2')
+        heading.tabIndex=-1
+        heading.focus({preventScroll:true})
+        section.scrollIntoView({block:'start'})
+      }
+      nav.append(button)
+    }
+    $('.hero').after(nav)
+  }
+  function modeMenu(){
+    const label=modes.find(([id])=>id===S.mode)[1]
+    return btn('modeMenu',label+' ▾')+btn('moreModes','更多')
+  }
+  function toolbar(tab){
+    if(!$('.folio'))observer?.disconnect()
+    const selector=tab.querySelector('[data-a=modeMenu]')
+    selector.setAttribute('aria-label','阅读模式 · '+selector.textContent)
+    tab.querySelector('[data-a=moreModes]').setAttribute('aria-label','更多阅读方式与工具')
+    for(const b of tab.querySelectorAll('.choices button')){
+      if(b.dataset.a==='mode')b.setAttribute('aria-pressed',String(b.dataset.v===S.mode))
+      else b.setAttribute('aria-haspopup','dialog')
+    }
+    const mark=tab.querySelector('[data-a=mark]')
+    mark.setAttribute('aria-pressed',String(!!S.marks[cur()]))
+    mark.setAttribute('aria-label','书签')
+    mark.title='本页书签'
+    const back=tab.querySelector('[data-a=returnReading]')
+    if(back){
+      back.title=back.textContent
+      back.setAttribute('aria-label',back.title)
+    }
+    tab.querySelector('.location').insertAdjacentHTML('afterend','<strong class="readingTitle">'+esc(book.name)+'</strong>')
+    // A keyboard user can go directly from the last page control back to
+    // the book, or continue tabbing out of this frame without a focus trap.
+    const shortcut=document.createElement('button')
+    shortcut.className='pageContentShortcut'
+    shortcut.textContent='回到本页内容 · PDF '+S.p
+    shortcut.onclick=()=>pageFocus(0)
+    $('.turnbar').after(shortcut)
+  }
+  function menu(tools){
+    const choices='<div class="extraModes">'+modes.map(([id,t,h])=>
+      btn('mode',t+'<small>'+h+'</small>',id,id===S.mode?'active':'')
+        .replace('<button ','<button aria-pressed="'+(id===S.mode)+'" ')
+    ).join('')+'</div>'
+    const lines=$('.folio [data-line]')
+    const mark=btn('mark',S.marks[cur()]?'★ 已存':'☆ 书签').replace('<button ','<button aria-pressed="'+!!S.marks[cur()]+'" ')
+    const operations='<div class="readingTools">'+btn('toc','目录')+(lines?btn('paragraphs','本页段落'):'')+mark+
+      btn('notes','阅读手记')+btn('options','阅读设置')+btn('explore','专题与年表')+
+      btn('ask','问这套书')+btn('cards','资料')+'</div>'
+    modal(tools?'更多阅读方式与工具':'阅读模式',(tools?operations+'<h3>阅读模式</h3>':'')+choices)
+    if(!tools)sheet.querySelector('.active')?.focus()
+  }
+  function focus(action){
+    const target=$('.source')||$('.guide')
+    if(!target)return
+    const line=S.mode==='immerse'&&Number.isInteger(S.focus?.line)?' · 第 '+(S.focus.line+1)+' 段':''
+    target.setAttribute('role','region')
+    target.setAttribute('aria-label',book.name+' · '+loc(S.v,S.p)+' · '+action+line)
+    target.focus({preventScroll:true})
+  }
+  // The chapter guide's arrows explicitly say "上一原页 / 下一原页".
+  // Page-based modes, including text and split, always stay in their mode.
+  function pageMode(){
+    return S.mode==='guide'?'scan':S.mode
+  }
+  function pageKey(e){
+    // Enter can confirm a candidate without committing the page number.
+    if(e.isComposing||e.keyCode===229)return
+    const input=e.currentTarget
+    if(e.key==='Escape'){
+      e.preventDefault()
+      input.value=S.p
+      pageFocus(0)
+    }else if(e.key==='Enter'){
+      e.preventDefault()
+      if(!input.value||!input.validity.valid){
+        input.onchange(e)
+        input.select()
+      }else if(+input.value===S.p)pageFocus(0)
+      else input.blur()
+    }
+  }
+  function bindQuery(form,field,results,invalidate,run){
+    let composing=false
+    field.addEventListener('compositionstart',()=>{composing=true})
+    field.addEventListener('compositionend',()=>{composing=false})
+    field.oninput=()=>{
+      // Discard stale matches and any pending response, preserving the
+      // selected hit snapshot for the reader's explicit return action.
+      invalidate()
+      if(!results.hasChildNodes())return
+      const prompt=field.value.trim()?'检索词已更改，请点「查找」或按回车。':'请输入关键词。'
+      if(results.textContent!==prompt)results.textContent=prompt
+    }
+    form.onsubmit=e=>{
+      e.preventDefault()
+      if(!composing)run()
+    }
+  }
+  function pageFocus(step){
+    if(step){
+      const direction=step<0?'prev':'next'
+      const button=$('.turnbar [data-a="'+direction+'"]')
+      if(button&&!button.disabled){
+        button.setAttribute('aria-label',button.textContent.trim()+' · 当前 PDF '+S.p)
+        button.focus({preventScroll:true})
+        return
+      }
+    }
+    // A search hit is more specific than the name of the current mode.
+    if(!document.activeElement.matches('.source,.guide'))focus(modes.find(([id])=>id===S.mode)[1])
+  }
+  function list(){
+    const paper=$('.folio')
+    if(!paper?.lineItems)return msg('正在载入段落，请稍后重试')
+    modal('本页段落 · PDF '+S.p,'<div class="readingLines">'+paper.lineItems.map(({k,text,kind})=>
+      '<button data-block="'+k+'"><small>第 '+(k+1)+' 段 · '+esc(kind())+'</small>'+
+      esc(text.slice(0,64))+(text.length>64?'…':'')+'</button>'
+    ).join('')+'</div>')
+    for(const b of sheet.querySelectorAll('[data-block]'))b.onclick=()=>{
+      sheet.close()
+      locate(+b.dataset.block,true)
+    }
+  }
+  function locate(k,select=false){
+    const line=$('.folio [data-line="'+k+'"]')
+    if(!line)return
+    if(select)line.click()
+    restoreSize()
+    const source=line.closest('.source')
+    const area=source.getBoundingClientRect()
+    source.scrollTop+=line.getBoundingClientRect().top-area.top-area.height*.2
+    line.focus({preventScroll:true})
+  }
+  function paragraphs(paper,blocks,label){
+    observer?.disconnect()
+    paper.lineItems=Array.from(paper.querySelectorAll('[data-line]'),button=>{
+      const k=+button.dataset.line
+      return {button,k,text:blocks[k].text,kind:()=>label(k)}
+    })
+    // Positions are PDF fractions. Only the margin targets are rounded to
+    // touch sizes. Dense pages always have an unambiguous text list.
+    const layout=()=>{
+      if(!paper.isConnected||!paper.offsetHeight)return
+      const height=paper.clientHeight, size=innerWidth<=820?30:32
+      let bottom=-2
+      for(const {button,k,text,kind} of paper.lineItems){
+        const y=button.offsetTop, h=button.offsetHeight
+        let pin=paper.querySelector('[data-pin="'+k+'"]')
+        const top=Math.min(height-size,Math.max(0,Math.round(y+(h-size)/2)))
+        if(h>=size||top<bottom+2){
+          pin?.remove()
+          continue
+        }
+        bottom=top+size
+        if(!pin){
+          pin=document.createElement('button')
+          pin.dataset.pin=k
+          pin.textContent=k+1
+          pin.setAttribute('aria-label','第 '+(k+1)+' 段 · '+kind()+' · '+text.slice(0,36))
+          pin.setAttribute('aria-controls',button.getAttribute('aria-controls'))
+          pin.onclick=()=>locate(k,true)
+          paper.append(pin)
+        }
+        pin.style.top=top+'px'
+        pin.setAttribute('aria-pressed',button.getAttribute('aria-pressed')||'false')
+      }
+    }
+    // Opening a margin can change the fitted PDF width. Measure again in the
+    // next frame, outside the browser's current resize notification cycle.
+    observer=new ResizeObserver(()=>requestAnimationFrame(layout))
+    observer.observe(paper)
+    layout()
+  }
+  function syncPins(paper){
+    for(const pin of paper.querySelectorAll('[data-pin]')){
+      const line=paper.querySelector('[data-line="'+pin.dataset.pin+'"]')
+      pin.setAttribute('aria-pressed',line.getAttribute('aria-pressed')||'false')
+    }
+  }
+  function restoreSize(){
+    const desk=$('.desk.largeReading')
+    if(!desk)return false
+    desk.classList.remove('largeReading')
+    const expand=desk.querySelector('.expandReading')
+    if(expand){
+      expand.textContent='展开'
+      expand.setAttribute('aria-expanded','false')
+    }
+    return true
+  }
+  function reset(paper){
+    restoreSize()
+    for(const pin of paper.querySelectorAll('[data-pin]'))pin.setAttribute('aria-pressed','false')
+  }
+  function annotation(current,b,i,label){
+    const desk=current.closest('.desk')
+    const actions=current.querySelector('.lineActions'), close=actions.querySelector('.lineClose')
+    desk.classList.remove('largeReading')
+    syncPins(desk.querySelector('.folio'))
+    const title=document.createElement('strong')
+    title.textContent=b?'第 '+(b.k+1)+' 段':'本页解读'
+    actions.prepend(title)
+    const locateButton=actions.querySelector('.locator')
+    if(locateButton){
+      locateButton.setAttribute('aria-label','定位原文')
+      locateButton.textContent='原文'
+    }
+    close.setAttribute('aria-label','收起详解')
+    close.textContent='×'
+    const expand=document.createElement('button')
+    expand.className='expandReading'
+    expand.textContent='展开'
+    expand.setAttribute('aria-expanded','false')
+    expand.onclick=()=>{
+      // Keep the page and its open evidence in place behind a desktop reading
+      // dialog. In stacked mode enlarge the drawer without hiding the source.
+      if(!desk.querySelector('.drawerClose').offsetWidth){
+        const content=Array.from(current.children)
+          .filter(el=>!el.matches('.lineActions,.pageChoices,.autoContext'))
+          .map(el=>el.outerHTML).join('')
+        modal('随文解读 · PDF '+S.p,'<article class="studyText readingDetail">'+content+'</article>')
+        return
+      }
+      if(!restoreSize()){
+        desk.classList.add('largeReading')
+        expand.textContent='还原'
+        expand.setAttribute('aria-expanded','true')
+      }
+      current.closest('.companion').scrollTop=0
+    }
+    close.before(expand)
+    const association=current.querySelector('.label')
+    const kind=current.querySelector(':scope > small')
+    if(i==null&&b){
+      const heading=document.createElement('h3')
+      heading.textContent=b.text.length<=22?b.text:'本页导读'
+      actions.after(heading)
+      if(book.extra)heading.insertAdjacentHTML('afterend','<p>本段暂无专属解读。可对照上下文，结合本章问题阅读。</p>')
+    }
+    const explanation=current.querySelector(':scope > p')
+    if(explanation){
+      if(kind)explanation.after(kind)
+      const insertion=kind||explanation
+      insertion.after(association)
+    }
+    association.textContent=(i==null?'本页导读':label)+' · PDF '+S.p
+    if(b){
+      const excerpt=current.querySelector('.lineExcerpt')
+      excerpt?.remove()
+      current.insertAdjacentHTML('beforeend','<div class="originalText">'+fold('对应原文','<blockquote class="lineExcerpt">'+esc(b.text)+'</blockquote>')+'</div>')
+    }
+  }
+  return {shelf,modeMenu,toolbar,menu,focus,pageMode,pageKey,pageFocus,bindQuery,list,locate,paragraphs,syncPins,reset,restoreSize,annotation}
 })()
 </script><script>function source(x){return '<p><a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.title)+' ↗</a><br><small>'+esc(x.org)+' · '+esc(x.version)+' · 查阅 '+x.visited+' · 需联网</small></p>'}
 function visual(a,year=''){
@@ -3902,7 +4356,7 @@ function move(delta){
  if(!p||p<1||p>book.pages)return msg('已到本卷边界')
  const a=info[0],b=book.pagesInfo[p][0]
  if(+a&&+b&&Math.abs(+b- +a)>1)msg('印刷页序有跳号，请核对相邻扫描页')
- go(S.v,p,S.mode==='guide'?'scan':S.mode,false,S.mode==='immerse'&&tail(S.v,p)&&delta>0?tail(S.v,p).id:'',false,false,delta)
+ go(S.v,p,studyUI.pageMode(),false,S.mode==='immerse'&&tail(S.v,p)&&delta>0?tail(S.v,p).id:'',false,false,delta)
 }
 function options(){
  modal('阅读设置','<div class="row">正文与解读字号 '+btn('size','A−',-1)+S.size+btn('size','A＋',1)+'</div><p><label><input id="limit" type="checkbox" '+(S.limit?'checked':'')+'> 只看到当前章节</label></p><small>隐藏后续目录、跨卷推荐与搜索结果，原页和自行跳转仍保留。</small><p><label><input id="order" type="checkbox" '+(S.order?'checked':'')+'> 按印刷顺序翻页（修正第五卷局部倒序）</label></p>'+ (S.mode==='immerse'?'':btn('wide',wide?'恢复侧栏':'收起侧栏'))+'<p>← → 翻原书　/ 搜索　Esc 收起详解、关闭或返回。沉浸阅读时，Page Up / Down 滚动原页或当前栏。</p><small>书页位置自动保存。数字框按 PDF 页序跳转。</small>')
@@ -3947,7 +4401,7 @@ document.addEventListener('click',e=>{
   source.scrollTop=Math.max(0,paper.offsetTop+fraction*paper.offsetHeight-source.clientHeight*.4)
   el.textContent=S.collapsed?'打开伴读':'收起伴读';save();break
  }
- case 'focusLine':focusLine(+v);break
+ case 'focusLine':studyUI.locate(+v);break
  case 'zoomImm':resizeScan(+v);break
  case 'home':home();break
  case 'back':back();break
@@ -3956,7 +4410,9 @@ document.addEventListener('click',e=>{
  case 'section':go(G[v].volume,G[v]===tail(S.v,S.p)?S.p:G[v].pages[0],S.mode==='immerse'?'immerse':'guide',true,v);break
  case 'topic':topic(+v);break
  case 'go':openRelated(el);break
- case 'moreModes':modal('更多阅读方式','<div class="extraModes">'+[['scan','原页','只看原书扫描页'],['guide','导读','通读本节讲解'],['split','并排','原页与整节导读对照'],['text','文字','查找文字与脚注']].map(([id,t,h])=>btn('mode',t+'<small>'+h+'</small>',id,id===S.mode?'active':'')).join('')+'</div><div class="row">'+btn('mark',S.marks[cur()]?'★ 已存':'☆ 书签')+btn('notes','阅读手记')+btn('explore','专题与年表')+btn('ask','问这套书')+btn('cards','资料')+btn('options','设置')+'</div>');break
+ case 'moreModes':studyUI.menu(true);break
+ case 'modeMenu':studyUI.menu(false);break
+ case 'paragraphs':studyUI.list();break
  case 'mode':switchReadingMode(v);break
  case 'close':sheet.close();break
  case 'toc':modal('本卷目录',toc(book));sheet.querySelector('.here')?.scrollIntoView({block:'center'});break
@@ -4012,6 +4468,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();move(1)}
   if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();move(-1)}
   if(e.key==='Escape'){
+   if(studyUI.restoreSize())return
    if($('.current:not([hidden])'))$('[data-a=clearLine]').click()
    else if($('.desk.inspecting .drawerClose')?.offsetWidth)$('.drawerClose').click()
    else back()

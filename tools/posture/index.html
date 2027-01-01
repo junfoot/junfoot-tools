@@ -789,7 +789,433 @@ select:focus-visible{outline:3px solid #e2ac29;outline-offset:3px}
 }
 @media(max-width:370px){
  .phaseNote{padding:10px;gap:8px;grid-template-columns:60px minmax(0,1fr)}
-}</style>
+}
+
+/* The observation frame has its own pose and the same, read-only practice clock. */
+.viewpoints,.observeLink,.practiceState,.restart,.full .observation,.insight[hidden]{display:none}
+.restartChoices{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.restartChoices button{flex:auto;min-height:48px}
+.review .classroom{display:block}
+.review #player:not(.full){
+ --pad:clamp(16px,2vw,28px);
+ display:grid;grid-template-columns:minmax(0,1.6fr) minmax(390px,1fr);grid-template-rows:1fr auto;
+ min-height:0;max-height:none;height:auto;overflow:visible;border:none;background:none;box-shadow:none
+}
+.review #player:not(.full) .scene{
+ grid-row:1 / span 2;border-radius:23px;margin-right:20px;overflow:hidden;
+ height:100%;min-height:clamp(350px,61dvh,560px)
+}
+.review #player:not(.full) #model{top:34px;height:calc(100% - 86px)}
+.review #player:not(.full) .turn,.review #player:not(.full) #cue{display:none}
+.review #player:not(.full) .viewpoints{
+ display:flex;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
+ border-radius:28px;background:#fffffff2;padding:3px
+}
+.viewpoints button{min-width:62px;min-height:40px;padding:0 9px;border-radius:24px;font-size:14px;font-weight:600;white-space:nowrap}
+.viewpoints button[aria-pressed=true]{background:#046954;color:white}
+.observation,.review #player:not(.full) .deck{
+ min-width:0;background:white;border:1px solid var(--soft);padding:var(--pad)
+}
+.observation{
+ border-bottom:0;border-radius:23px 23px 0 0;padding-bottom:0;
+ display:flex;flex-flow:column;gap:clamp(12px,2dvh,20px)
+}
+.studyHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.studyHead h2{font-size:clamp(21px,2.1vw,32px);line-height:1.3}
+.studyHead small{text-align:right}
+.phaseChoice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.phaseNote{padding:11px 7px;gap:6px;grid-template-columns:23% 1fr;align-items:center;font-size:15px;line-height:1.4}
+.phaseNote.now{box-shadow:none}
+.phaseNote small{margin:3px 0 0;font-weight:500;color:var(--muted)}
+.phaseMap svg{display:block}
+.insights{display:flex;flex:1;min-height:99px}
+.insight{
+ justify-content:space-between;background:#f5f8f6;text-align:left;width:100%;
+ border-radius:14px;padding:14px 16px;line-height:1.6;font-size:16px
+}
+.insight b{display:block;color:#9c4525;font-size:14px;margin-bottom:5px}
+.insight svg{color:var(--green)}
+.insightMap{width:22%;max-width:95px;flex:none;line-height:0}
+.insight span+span{flex:auto}
+.review #player:not(.full) #length:before{content:"/ "}
+@media(max-width:950px){
+ .insightMap{max-width:51px}
+ .insight .icon{width:14px}
+}
+.swapDemo{font-size:14px;font-weight:600;color:var(--green);align-self:flex-start;min-height:32px}
+.review #player:not(.full) .deck{display:block;border-top:none;border-radius:0 0 23px 23px}
+.review #player:not(.full) .seek{display:grid;grid-template-columns:1fr auto auto;gap:0 6px;font-size:14px}
+.review #player:not(.full) .seek .practiceState{display:block;color:var(--muted)}
+.review #player:not(.full) #track{height:29px;grid-area:2 / 1 / 3 / -1;cursor:default;opacity:1}
+.review #track:disabled::-webkit-slider-thumb{opacity:0}
+.review #track:disabled::-moz-range-thumb{opacity:0}
+.review #player:not(.full) .controls{grid-template-columns:1fr auto;gap:11px}
+.review #player:not(.full) .controls .iconBtn,.review #player:not(.full) .controls .speed{display:none}
+.review #player:not(.full) .controls .primary{width:100%;border-radius:14px;min-width:0;padding-inline:4px}
+.review #player:not(.full) .restart{display:inline-flex;height:100%;padding-inline:12px;min-height:42px}
+.review #lesson{margin-top:16px}
+.review #queue{margin-top:16px}
+@media(min-width:951px){
+ .review #strip{grid-template-columns:none;grid-auto-columns:minmax(200px,1fr);margin-top:10px}
+ .review .tile{display:grid;grid-template-columns:34% 1fr;grid-template-rows:auto auto;align-items:end}
+ .review .tileArt{grid-row:span 2;align-self:stretch}
+ .review .tileArt .thumb{height:100%;min-height:84px}
+ .review .tileArt .no{top:2px;left:2px}
+ .review .tile small{align-self:start}
+}
+@media(max-width:950px) and (min-height:531px),(max-width:479px){
+ .review #player:not(.full){grid-template-columns:minmax(0,1fr);--pad:14px}
+ .review #player:not(.full) .scene{
+  grid-row:auto;margin:0 0 9px;min-height:0;border-radius:18px;
+  height:clamp(145px,calc(100dvh - 478px),430px)
+ }
+ .review #player:not(.full) #model{top:32px;height:calc(100% - 69px)}
+ .review #player:not(.full) .viewpoints{bottom:5px}
+ .review #player:not(.full) .viewpoints button{min-height:34px;min-width:54px}
+ .review .titleRow{margin:6px 0}
+ .review .planTitle span{display:none}
+ .review .planTitle .planName{min-height:34px}
+ .observation{gap:9px;border-radius:18px 18px 0 0}
+ .studyHead h2{font-size:21px}
+ .phaseNote{font-size:14px;padding:6px;gap:4px;min-height:52px}
+ .phaseNote small{font-size:12px;margin:0}
+ .insights{min-height:70px}
+ .insight{font-size:14px;padding:8px 11px;line-height:1.42}
+ .insight b,.studyHead small{font-size:13px;margin-bottom:0}
+ .review #player:not(.full) .restart{font-size:14px;gap:5px;padding-inline:9px}
+ .phaseNote{display:flex;justify-content:center;min-height:44px;text-align:center}
+ .phaseNote small,.phaseNote .phaseMap{display:none}
+ html[lang=en] .review #player:not(.full) .scene{height:clamp(124px,calc(100dvh - 535px),425px)}
+ html[lang=en] .studyHead h2{font-size:18px}
+ html[lang=en] .review .insight{font-size:13px}
+ .review #player:not(.full) .deck{border-radius:0 0 18px 18px;padding-top:9px}
+ .review #player:not(.full) .seek{font-size:13px}
+ .review #player:not(.full) #track{height:23px}
+}
+@media(max-height:670px) and (max-width:950px){
+ .insightMap{display:none}
+ .review .titleRow{margin:0}
+ .review #player:not(.full){--pad:9px}
+ .observation{gap:6px}
+ .studyHead h2{font-size:17px}
+ .studyHead small{font-size:12px}
+ .phaseChoice{gap:6px}
+ .phaseNote{font-size:13px;min-height:42px;padding:3px 6px;gap:5px;grid-template-columns:24px 1fr}
+ .phaseNote small{display:none}
+ .insights{min-height:56px}
+ .insight{padding:5px 8px;font-size:13px;line-height:1.35}
+ .insight b{font-size:12px;margin:0}
+ .review #player:not(.full) .deck{padding-top:5px}
+ .review #player:not(.full) .seek{font-size:12px}
+ .review #player:not(.full) #track{height:13px}
+ .review #player:not(.full) .controls{gap:6px;margin:0}
+ .review #player:not(.full) .controls .primary,.review #player:not(.full) .restart{font-size:14px;min-height:40px;height:40px;padding-inline:6px;gap:4px}
+ .review #player:not(.full) .viewpoints{bottom:4px}
+ .review #player:not(.full) .viewpoints button{font-size:13px;min-height:30px;min-width:45px;padding:0 5px}
+ html[lang=en] .review .insight b{display:inline;margin-right:4px}
+ html[lang=en] .review .insight{line-height:1.28}
+ html[lang=en] .review .studyHead h2{font-size:15px}
+ .swapDemo{min-height:24px;font-size:13px}
+}
+@media(max-width:479px) and (max-height:575px){
+ .review .titleRow{display:none}
+ .review #player:not(.full) .scene{margin:4px 0;height:clamp(129px,calc(100dvh - 344px),228px)}
+ html[lang=en] .review #player:not(.full) .scene{height:clamp(120px,calc(100dvh - 369px),223px)}
+ html[lang=en] .review .phaseNote{line-height:1.18}
+ html[lang=en] .review .studyHead small{display:none}
+ .review #player:not(.full) #model{top:16px;height:calc(100% - 48px)}
+ .review #player:not(.full) #status b{display:none}
+ .review #player:not(.full) #status span{border:none;padding:0}
+}
+@media(min-width:480px) and (max-height:530px){
+ .review .titleRow{display:none}
+ .review #player:not(.full){grid-template-columns:minmax(0,1fr) 51%;margin-top:4px}
+ .review #player:not(.full) .scene{margin-right:7px;min-height:calc(100dvh - 54px)}
+ .review #player:not(.full) #model{top:22px;height:calc(100% - 59px)}
+ .review #player:not(.full) #status b{display:none}
+ .review #player:not(.full) #status span{border:none;padding:0}
+ .review #player:not(.full) .group{display:block}
+ .review #player:not(.full) .seek{display:grid}
+ .review #player:not(.full) .controls{display:grid;grid-template-columns:1fr auto}
+ .review #player:not(.full) .deck{display:block}
+ .review #player:not(.full) .phaseNote{grid-template-columns:21px 1fr;min-height:34px}
+ .review #player:not(.full) .insights{min-height:0}
+ .review #player:not(.full) .insight{font-size:13px;padding:4px 6px}
+}
+
+/* Keep the cue and counters clear of the model and the playback controls. */
+#player.full #model{top:28px;height:calc(100% - 47px)}
+#player.full .deck{display:block;padding:10px max(4vw,12px) max(12px,env(safe-area-inset-bottom))}
+#player.full #cue{
+ display:grid;position:static;transform:none;gap:2px;width:100%;max-width:none;
+ background:#103f35;font-size:clamp(27px,3.2vw,46px);padding:10px 12px;
+ text-align:center;line-height:1.2;border-radius:18px;min-height:0;overflow-wrap:anywhere
+}
+#player.full #cue b,#player.full #cue strong{font-size:clamp(17px,1.6vw,24px);color:#ffe596}
+#player.full #cue div{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 9px}
+#player.full #cue div svg{display:none}
+#player.full #cue small{color:white;font-size:clamp(14px,1.2vw,18px);font-weight:500}
+#player.full .controls{grid-template-columns:auto 1fr auto auto;gap:10px}
+#player.full .group{justify-content:center}
+#player.full .observeLink{display:flex;color:var(--green);font-size:15px;font-weight:650;min-width:40px;min-height:44px}
+@media(max-width:650px),(max-height:530px){
+ #player.full .controls{gap:4px}
+ #player.full .observeLink{font-size:13px}
+ #player.full .observeLink svg{display:none}
+ #player.full .group{gap:3px}
+ #player.full .group .primary{padding:0 7px;min-width:92px;height:45px;font-size:16px;gap:4px}
+ #player.full .seek{margin-top:3px}
+}
+@media(max-width:380px),(max-height:530px) and (max-width:750px){
+ #player.full .deck{padding:5px 6px max(6px,env(safe-area-inset-bottom))}
+ #player.full .controls{gap:2px}
+ #player.full .controls .iconBtn{width:32px;min-width:32px}
+ #player.full .group .primary{font-size:14px;padding-inline:5px;min-width:76px}
+ #player.full #cue{font-size:22px;padding:8px}
+ #player.full #cue b,#player.full #cue strong{font-size:16px}
+ #player.full .speed{min-width:40px;padding-inline:2px;font-size:13px}
+}
+@media(min-width:480px) and (max-height:530px){
+ #player.full{display:grid;grid-template-columns:minmax(0,1fr) max(310px,47%);align-items:stretch}
+ #player.full .scene{min-width:0}
+ #player.full #status b{display:none}
+ #player.full #status span{padding:0;border:none}
+ #player.full .deck{display:flex;flex-direction:column;justify-content:center;align-items:stretch;min-width:0;gap:5px;padding:7px 10px}
+ #player.full #cue{display:grid;font-size:clamp(20px,3vw,27px);padding:8px;flex:1;align-content:center}
+ #player.full .seek{flex:none}
+ #player.full .controls{gap:3px}
+ #player.full .group{gap:1px}
+ #player.full .primary{padding-inline:4px;min-width:90px}
+ #player.full #big>div{display:grid;gap:3px}
+ #player.full #big button{margin-top:5px}
+}
+@media(min-width:480px) and (max-height:530px) and (max-width:750px){
+ #player.full .deck{padding:5px}
+ #player.full #fit svg,#player.full .observeLink svg{display:none}
+ #player.full #status{font-size:12px;gap:1px;padding-inline:6px}
+ #player.full .demoBtn{width:28px}
+ #player.full #fit{font-size:12px;padding-inline:7px;gap:0}
+ #player.full #angleLabel{display:none}
+ #player.full .turn{padding-inline:4px}
+ #player.full .speed{min-width:40px;padding-inline:2px}
+}
+
+/* Anatomy selection stays beside the selected region and its first matching exercise. */
+.maps{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}
+.maps .anatomy{position:sticky;top:12px;background:linear-gradient(white,#eff7f3)}
+#atlas svg{display:block;max-height:min(62dvh,515px)}
+.maps .detail{margin-top:13px}
+.zoneTitle{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.zoneTitle>div{min-width:0;overflow-wrap:anywhere}
+.zoneTitle small{margin-bottom:0}
+#zones{max-width:49%}
+.zoneHelp{font-size:14px;color:var(--muted);margin:9px 0}
+.maps .detail h3{padding-block:5px 10px}
+.match div:nth-child(2){min-width:0;overflow-wrap:anywhere}
+@media(max-width:820px){
+ .maps .chips,.maps .anatomy .subhead,.zoneTitle small{display:none}
+ .maps .anatomy{position:static;margin:0;padding:9px}
+ .maps .detail{margin-top:10px;padding:13px}
+ .maps .detail .match{padding-block:8px;gap:9px;font-size:14px}
+ .match .thumb{width:62px;height:54px}
+ .match p,.zoneHelp{font-size:13px;line-height:1.45}
+ .user .titleRow{margin:7px 0}
+ #atlas{margin:0 auto;max-width:min(100%,42dvh)}
+ #atlas svg{max-height:40dvh}
+ .anatomy .labels{max-width:min(100%,40dvh);padding:6px 0 0;font-size:13px}
+}
+@media(max-width:820px) and (max-height:620px){
+ .maps .anatomy{padding:5px}
+ .maps .detail{margin-top:6px;padding:8px 10px}
+ #atlas{max-width:min(100%,26dvh)}
+ #atlas svg{max-height:26dvh}
+ .anatomy .labels{max-width:min(100%,30dvh);font-size:12px;padding-top:2px}
+ .user .titleRow{margin:2px 0}
+ .user .titleRow h1,.zoneTitle h2{font-size:17px}
+ .user .titleRow .outline,#zones{min-height:35px;height:35px;font-size:13px}
+ .zoneHelp{font-size:12px;margin:4px 0}
+ .maps .detail h3{padding:2px 0 5px;font-size:14px}
+ .match .thumb{width:48px;height:42px}
+}
+@media(min-width:480px) and (max-height:530px){
+ .maps{display:grid;grid-template-columns:40% minmax(0,1fr);gap:9px}
+ .maps .anatomy{position:sticky;top:6px;margin:0;padding:5px}
+ .maps .chips,.maps .anatomy .subhead,.zoneTitle small{display:none}
+ #atlas{margin:0 auto;max-width:min(100%,70dvh)}
+ #atlas svg{max-height:calc(100dvh - 130px)}
+ .maps .detail{margin-top:0;padding:8px 10px}
+ .maps .detail .match{padding-block:8px;font-size:14px;gap:8px}
+ .match p,.zoneHelp{font-size:13px;line-height:1.4}
+ .maps .detail h3{padding:3px 0 6px}
+ .zoneHelp{margin:6px 0}
+ #zones{min-height:36px;font-size:14px}
+ .zoneTitle h2{font-size:17px}
+}
+@media(min-width:480px) and (max-height:300px){
+ .review #player:not(.full){--pad:5px}
+ .review #player:not(.full) .observation{gap:4px}
+ .review #player:not(.full){grid-template-columns:40% minmax(0,1fr)}
+ .review #player:not(.full) .scene{margin-right:4px}
+ .review #player:not(.full) #status{font-size:12px;gap:2px;padding-inline:5px}
+ .review #player:not(.full) .demoBtn{width:26px}
+ .review #player:not(.full) .phaseNote{display:flex;justify-content:center;text-align:center;line-height:1.18}
+ .review #player:not(.full) .phaseMap{display:none}
+ .review #player:not(.full) .studyHead small{display:none}
+ html[lang=en] .review #player:not(.full) .seek{display:none}
+ html[lang=en] .review #player:not(.full) .observation{gap:3px}
+ html[lang=en] .review #player:not(.full) .insight{font-size:12px;line-height:1.24;padding:2px 5px}
+ html[lang=en] .review #player:not(.full) .swapDemo{font-size:12px;min-height:15px;gap:3px}
+ html[lang=en] .review #player:not(.full) .studyHead h2{font-size:14px}
+ html[lang=en] .review #player:not(.full) .phaseNote{min-height:30px;padding-inline:3px}
+ html[lang=en] .review #player:not(.full) .deck .primary,html[lang=en] .review #player:not(.full) .restart{height:36px;min-height:36px}
+ .review #player:not(.full) .insight b{display:inline;margin-right:6px}
+ .review #player:not(.full) .insights{min-height:0}
+ .review #player:not(.full) .insight{line-height:1.32}
+ .review #player:not(.full) .studyHead h2{font-size:15px}
+ .review #player:not(.full) .studyHead{min-height:0}
+ .review #player:not(.full) #track{height:8px}
+ .review #player:not(.full) .phaseNote{padding:3px 5px}
+ .review #player:not(.full) .swapDemo{font-size:12px;min-height:22px}
+ .review #player:not(.full) .deck{padding-top:2px}
+ .review #player:not(.full) .practiceState{font-size:11px}
+ .maps .zoneHelp{display:none}
+ .maps .detail .match{padding-block:5px}
+ .maps .detail h3{font-size:13px}
+ .anatomy .labels{max-width:120px}
+}
+/* Goal and timing are independent of the move's primary muscle. */
+.findMoves .link{min-height:44px;margin-bottom:20px}
+.areaShortcut{width:100%;margin-bottom:12px;padding:10px;background:#e6f5ef;border-radius:12px;min-height:46px}
+.courses .titleRow{margin-bottom:12px}
+.areaCourses{margin:0 0 20px}
+.areaHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.areaHeading h2,.relatedHeading{font-size:18px;line-height:1.35;margin:0}
+.areaHeading .link{min-height:44px;padding-inline:6px}
+.courses .catalogBar .chips button{min-height:44px}
+.areaHeading [aria-pressed=true]{color:var(--muted);font-weight:500}
+.areaPicker{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}
+.areaPicker button{background:white;border:1px solid #bdd2ca;min-height:46px;min-width:0;border-radius:12px;font-weight:600}
+.areaPicker [aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+.areaLessons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.areaLesson,.noStretch{display:flex;align-items:center;min-width:0;gap:12px;background:#fff3da;color:#593c0c;border-radius:16px;padding:12px 16px;text-align:left;overflow-wrap:anywhere}
+.areaLesson:nth-child(2){background:#daf1ea;color:#114d40}
+.areaLesson:nth-child(3){background:#e2edfb;color:#204564}
+.areaActions,.courseFilters{display:grid;gap:10px;margin-top:12px}
+.areaActions{grid-template-columns:1.5fr 1fr}
+.areaActions button{min-height:46px}
+.courseFilters{grid-template-columns:repeat(4,minmax(0,1fr))}
+.courseFilters select{min-width:0;width:100%}
+.courses .classArt small{max-width:90%}
+.courses .areaHeading .relatedHeading{font-size:17px}
+@media(max-width:780px){
+ .courseFilters{grid-template-columns:1fr 1fr;gap:7px}
+ .areaLesson svg{display:none}
+ .courseFilters select{font-size:14px}
+}
+@media(max-width:610px){
+ .areaCourses .areaLesson svg{display:none}
+ .areaCourses .areaLesson{padding:6px 2px;min-height:70px;text-align:center;justify-content:center}
+ .areaCourses .areaLesson b{font-size:15px}
+ .areaCourses .areaLesson small{font-size:12px}
+ .areaCourses .areaLessons{gap:6px}
+ .areaActions{gap:6px;margin-top:8px}
+ .areaActions button{padding:6px 3px;font-size:14px;gap:4px}
+ .areaPicker{gap:5px}
+ .courses .classArt small{left:6px;top:6px;padding:4px 6px;font-size:12px}
+}
+@media(max-width:380px){
+ .areaActions button svg{display:none}
+ .areaCourses .areaLesson small{font-size:12px;letter-spacing:-.4px}
+}
+
+.areaLesson .thumb{background:transparent;flex:0 0 82px;height:68px}
+.areaLesson b,.areaLesson small{display:block}
+.areaLesson b{font-size:18px}
+.areaLesson small{font-size:14px;margin-top:5px;line-height:1.4}
+.areaLesson svg{margin-left:auto}
+.noStretch{background:transparent;border:1px dashed #b4cbc3;color:var(--muted);font-size:14px;margin:0}
+.relatedHeading+.classCards{margin-top:12px}
+@media(hover:hover){
+ .areaLessons .areaLesson:hover{color:#103632}
+ .areaPicker button:hover,.areaLesson:hover{box-shadow:inset 0 0 0 2px var(--green)}
+}
+@media(max-width:920px){
+ .areaPicker{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .areaLesson{gap:6px;padding:10px}
+ .areaLesson .thumb{flex-basis:58px;height:52px}
+}
+@media(max-width:610px){
+ .areaCourses{margin-bottom:16px}
+ .courses .titleRow{margin-bottom:2px}
+ .areaLesson .thumb{display:none}
+ .areaLessons{gap:8px;margin-top:10px}
+ .areaLesson,.noStretch{padding:12px;min-height:80px;border-radius:13px;gap:2px}
+ .areaLesson b{font-size:16px}
+ .areaLesson small{font-size:13px}
+ .areaPicker button{min-height:44px;font-size:15px}
+ .areaHeading h2,.relatedHeading{font-size:17px}
+ .courses .classCards{margin-bottom:16px}
+ html[lang=en] .areaPicker button{font-size:14px}
+}
+@media(max-width:380px){
+ .areaLesson svg{display:none}
+ .areaLesson,.noStretch{padding:9px}
+ html[lang=en] .areaPicker{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.finder{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 18px;align-items:center}
+.finder .filters .search{flex:1;padding:0 12px;min-height:46px}
+.finder .search input{width:100%;background:transparent;font:inherit;font-size:16px}
+.finder .search input::placeholder{color:#506961}
+.finder select{min-height:44px;max-width:38%}
+.finder .chips{grid-column:1 / -1}
+.finder .chips button,.stageBtns button,.matchSummary button{min-height:44px}
+.stageBtns{display:flex;padding:4px;background:#e4eee9;border-radius:15px}
+.stageBtns button{flex:1;white-space:nowrap;font-size:15px;padding:8px 16px;color:#28594e;background:transparent;border-radius:11px}
+.stageBtns .on{background:var(--green);color:#fff;font-weight:700}
+.matchSummary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px;background:#e9f5ef;border-radius:15px;padding:12px 18px;color:#134b40}
+.matchSummary p{margin:3px 0 0;line-height:1.5;font-size:14px;color:#385d54}
+.matchSummary div{flex:1 1 300px}
+.matchSummary .primary,.matchSummary .link{padding:8px 14px;font-size:15px}
+.moveGuide{padding-left:22px;line-height:1.6}
+.moveGuide li{margin-bottom:10px}
+@media(max-width:940px){
+ .finder{grid-template-columns:minmax(0,1fr);gap:10px}
+ .finder .chips{gap:6px}
+ .finder .chips button{padding:5px 12px}
+ .stageBtns button{padding-inline:5px;font-size:14px}
+ .matchSummary{padding:12px;margin-top:10px;gap:4px 10px}
+ .matchSummary .primary{flex-grow:1}
+}
+@media(max-width:430px){
+ .finder .chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ .finder .chips button{min-width:0;padding:3px 1px;font-size:14px;border-radius:12px;line-height:1.3}
+ .finder .chips button svg{display:none}
+ .finder .chips button:last-child{grid-column:1/-1}
+ .finder select{font-size:14px;padding-inline:6px}
+ .finder .filters .search{padding-inline:8px;gap:6px}
+ .findMoves .link{font-size:14px;padding-inline:8px}
+}
+
+.modalBody .moveGuide{list-style:decimal;padding-left:24px}
+.modalBody .moveGuide li{display:list-item;padding-block:5px;margin:0 0 10px}
+.moveGuide li::marker{font-weight:700;color:var(--green)}
+.moveGuide small{font-size:14px;color:#385d54}
+.matchSummary .moveNames{margin:4px 0;font-size:14px;font-weight:600}
+.finder .search input:focus-visible{outline:none}
+@media(max-width:640px){
+ #cards.byStage{grid-template-columns:minmax(0,1fr)}
+ #cards.byStage .cardBtn{flex-direction:row;align-items:center;justify-content:flex-start}
+ #cards.byStage .thumb{flex:none;width:23%;height:90px;padding:4px 0}
+ #cards.byStage .cardText{padding:10px 40px 10px 10px}
+ #cards.byStage .cardText b{font-size:16px}
+ #cards.byStage .cardText small{margin:2px 0;line-height:1.35}
+}
+@media(max-width:430px){
+ html[lang=en] .finder .chips{grid-template-columns:repeat(3,minmax(0,1fr))}
+ html[lang=en] .finder .chips button:last-child{grid-column:span 2}
+ .finder .search input{font-size:14px}
+}
+</style>
 <meta name="description" content="学习 43 个动作，选择日常课与专项课，结合人体图谱、动作分解和原理课练习。">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta property="og:locale" content="zh_CN">
@@ -1658,6 +2084,70 @@ window.newMoves = [
       ['abs','腹肌群','Abdominals','协助保持肋骨与骨盆之间的相对位置。','Helps maintain the relationship between ribs and pelvis.']
     ],
     refs:[['ACE · 90° lat stretch','https://www.acefitness.org/resources/everyone/exercise-library/198/90-lat-stretch/']]
+  },
+  {
+    id:'curl',name:['站姿徒手弯举','Standing arm curl'],region:'arm',kind:'strength',reps:8,tempo:5,mode:'single',equip:['徒手','None'],
+    purpose:['练习上臂稳定时的屈肘和还原','Practice elbow movement with steady upper arms'],
+    steps:[
+      ['站稳，双臂垂在身体两侧，掌心向前。','Stand tall with your arms by your sides and palms facing forward.'],
+      ['双肘靠近身体，缓慢弯曲，让手掌向肩靠近。','Keep your elbows close to your sides and bring your hands toward your shoulders.'],
+      ['自然呼吸，慢慢放低双手，不要把肘顶直。','Breathe freely and lower your hands without locking your elbows.']
+    ],
+    cues:[['弯曲双肘','Bend elbows'],['缓慢放下','Lower slowly']],
+    avoid:['不借腰部摆动，不加负重。出现疼痛就停下。','Avoid rocking or adding weights. Stop if painful.'],
+    easy:['坐稳，只在小范围内屈伸。','Try a smaller movement while seated.'],
+    feel:['上臂前侧轻轻收紧，肩膀保持放松。','Feel light effort in the front of your upper arms while keeping your shoulders relaxed.'],
+    tissue:['屈肘时前臂靠近上臂，放下时仍需控制速度。','Elbow flexion brings the forearm toward the upper arm. Control the return too.'],
+    muscles:[['biceps','肱二头肌','Biceps','参与屈肘。','Helps bend the elbow.'],['forearm','前臂肌群','Forearm muscles','帮助维持手腕位置。','Help keep the wrists steady.']],
+    refs:[['North Tees NHS · Standing exercises','https://www.nth.nhs.uk/resources/standing-exercises/']]
+  },
+  {
+    id:'forearmTurn',name:['屈肘前臂旋转伸展','Forearm rotation stretch'],region:'arm',kind:'stretch',reps:6,tempo:6,mode:'single',equip:['徒手','None'],
+    purpose:['让前臂在舒适范围内缓慢转动','Practice gentle forearm rotation'],
+    steps:[
+      ['上臂靠近身体，双肘约成直角，手心向下。','Keep your elbows near your sides, bent about 90 degrees, palms down.'],
+      ['放松手指，慢慢把手掌翻向上方。','Relax your fingers and slowly turn your palms up.'],
+      ['转回掌心向下，肘部保持原位。','Turn back toward palms down without moving the elbows away.']
+    ],
+    cues:[['掌心转上','Palms up'],['轻轻转回','Turn back']],
+    avoid:['不要用另一只手扳动，也不要追求转到最远。疼痛或麻木时停止。','Do not force the turn with your other hand. Stop for pain or numbness.'],
+    easy:['手心相对开始，只转动一点。','Start with palms facing each other and turn just a little.'],
+    feel:['前臂轻微牵拉，手腕自然伸直。','A light stretch in your forearms with neutral wrists.'],
+    tissue:['桡骨相对尺骨转动，手掌随前臂翻转。','The radius moves around the ulna as you turn the palm.'],
+    muscles:[['biceps','肱二头肌','Biceps','在屈肘时协助前臂旋后。','Helps turn the palm up with the elbow bent.'],['forearm','前臂肌群','Forearm muscles','旋前肌参与转回。','Pronators help turn the palms down.']],
+    refs:[['Leeds NHS · Elbow exercises','https://www.leedsth.nhs.uk/patients/resources/elbow-exercises/']]
+  },
+  {
+    id:'sideBend',name:['站姿体侧伸展','Standing side bend'],region:'core',kind:'stretch',reps:6,tempo:6,mode:'alternate',equip:['徒手','None'],
+    purpose:['交替向两侧轻弯，放松躯干侧面','Explore a gentle side stretch through your trunk'],
+    steps:[
+      ['双脚分开站稳，面向前方，双臂自然垂下。','Stand with feet apart, facing forward with relaxed arms.'],
+      ['一只手沿大腿外侧向下滑一点，身体随之向同侧轻弯。','Slide one hand a little down the outside of your thigh and bend gently to that side.'],
+      ['慢慢回正，再换另一边。','Ease back upright before changing sides.']
+    ],
+    cues:[['向侧面轻弯','Bend gently'],['回到中间','Return upright']],
+    avoid:['不前倾、不扭腰、不弹震。出现疼痛就停下。','Avoid leaning forward, twisting or bouncing. Stop if it hurts.'],
+    easy:['手指只向下移动几厘米。','Slide your fingers only a short distance.'],
+    feel:['另一侧腰部有轻微伸展感。','A mild stretch along the opposite side of the waist.'],
+    tissue:['侧弯使两侧肋骨到骨盆的距离产生变化。','The distance from ribs to pelvis changes on each side.'],
+    muscles:[['obliques','腹斜肌','Obliques','参与躯干侧屈。','Assist side bending.'],['abs','腹肌群','Abdominals','帮助稳定躯干。','Help steady the trunk.']],
+    refs:[['NHS · Sideways bend','https://www.nhs.uk/live-well/exercise/flexibility-exercises/']]
+  },
+  {
+    id:'neckTilt',name:['颈侧轻柔伸展','Gentle neck side stretch'],region:'neck',kind:'stretch',reps:2,tempo:5,mode:'hold',equip:['徒手','None'],
+    purpose:['双肩放松，轻轻伸展颈侧','Gently stretch the side of the neck with relaxed shoulders'],
+    steps:[
+      ['坐稳或站稳，平视前方，肩膀放松。','Sit or stand steadily, looking forward with relaxed shoulders.'],
+      ['耳朵向一侧肩膀轻靠，只到另一侧有轻微牵拉，保持呼吸。','Tip one ear slightly toward its shoulder. Breathe normally and keep the stretch mild.'],
+      ['缓慢回到中间，等换侧提示再做另一边。','Return slowly to the middle. Wait for the side change before repeating.']
+    ],
+    cues:[['轻轻侧倾','Tilt gently'],['放松呼吸','Breathe easily']],
+    avoid:['不用手拉头，不转圈、不耸肩。疼痛、头晕或手臂麻木时立即停止。','Do not pull on your head, circle it or shrug. Stop for pain, dizziness or arm tingling.'],
+    easy:['靠背坐稳，减小幅度，随时可以提前回正。','Sit supported, reduce the movement and return early if needed.'],
+    feel:['颈侧只有轻微牵拉，没有挤压或疼痛。','A mild stretch along the side of the neck without pinching or pain.'],
+    tissue:['头部小幅侧倾，双肩保持水平。','Let your head tilt slightly while your shoulders remain level.'],
+    muscles:[['neck','深层颈屈肌','Deep neck flexors','参与头颈位置控制。','Help control head position.'],['upperTrap','斜方肌上束','Upper trapezius','对侧颈肩区域可感到轻微牵拉。','The opposite side of the neck and shoulder may feel a gentle stretch.']],
+    refs:[['Dynamic Health NHS · Neck side flexion','https://www.dynamichealth.nhs.uk/neck-pain']]
   }
 ];
 </script>
@@ -1913,7 +2403,8 @@ Object.assign(palette,{
   bench:65,press:20,goblet:45,rdl:61,pulldown:52,pushup:69,calfraise:58,
   splitSquat:70,deadbug:64,carry:34,balance:28,march:44,sitstand:60,
   speedStand:60,kneeCalf:64,wallpushup:61,bandrow:61,walk:53,bike:64,
-  swim:61,latStretch:68,chestStretch:49,pallof:35
+  swim:61,latStretch:68,chestStretch:49,pallof:35,
+  curl:36,forearmTurn:28,neckTilt:0,sideBend:0
 })
 // t is normalized excursion, except in continuous motions where it is a
 // cyclic phase. Keep cadence independent of the length of a timed interval.
@@ -1967,6 +2458,12 @@ function pose(id,t,side){
    wall=1.87;tilt=.154;cx=.518
  }
  function local(x,y,z){
+   if(id==='neckTilt'||id==='sideBend'){
+     // Rotate around the lower neck or waist, leaving the feet planted.
+     const neck=id==='neckTilt',pivot=neck?1.49:.27
+     const a=side*t*(neck?.225:.215)*smooth((y-pivot+(neck?.09:.20))/(neck?.42:.61))
+     return add(P,[x*cos(a)+(y-pivot)*sin(a),pivot+(y-pivot)*cos(a)-x*sin(a),z])
+   }
    const factor=smooth((y-.02)/1.24),ang=swimmer?turn*(.513+.487*factor)+side*.407*smooth((y-1.4)/.448)*clamp(sin(tau*(t-.466))):turn*factor
    const zz=cos(ang)*z-sin(ang)*x
    return add(P,[cos(ang)*x+sin(ang)*z,cos(tilt)*y-sin(tilt)*zz,sin(tilt)*y+cos(tilt)*zz])
@@ -2024,6 +2521,14 @@ function pose(id,t,side){
      const a=1.55-.08*t,bend=.061
      el=add(sh,[s*(.189+.109*sin(a)), -.744*cos(a),.744*sin(a)]);
      wr=add(el,[s*.081, -.728*cos(a+bend),.728*sin(a+bend)])
+   }else if(id==='curl'||id==='forearmTurn'){
+     const a=id==='curl'?.105+2.127*t:PI/2
+     el=add(sh,[s*.312,-.701,.075])
+     wr=add(el,[-s*.049,-.728*cos(a),.728*sin(a)])
+   }else if(id==='sideBend'||id==='neckTilt'){
+     const dir=norm([s*.51-(id==='sideBend'?side*t*.14:0),-1,.06])
+     el=add(sh,mul(dir,.747))
+     wr=add(el,mul(norm([-.075*s,-1,.16]),.729))
    }else if(id==='goblet'){
      el=local(.826*s,.751,.674);wr=local(.242*s,1.242,1.026);hand=norm([-s,.06,.21])
    }else if(id==='rdl'){
@@ -2214,6 +2719,10 @@ function render(canvas,id,t=.5,side=1,yaw=palette[id],thumb=false){
    let palm=add(wr,mul(hand,.116));bead(palm,.122,coffee)
    let fingers=norm(cross(hand,X));if(len(fingers)<.01)fingers=Z
    if(wall||ground)fingers=X
+   if(id==='forearmTurn'){
+     const a=s*PI*(1-t)
+     fingers=norm(add(mul(X,cos(a)),mul(cross(hand,X),sin(a))))
+   }
    for(let i=-1;i<=1;i++){
      let base=add(palm,mul(fingers,.061*i)),end=add(add(base,mul(hand,.145-abs(i)*.02)),mul(fingers,.022*i))
      tube([[base,.052,coffee],[end,.036,coffee]],fingers,8)
@@ -2505,6 +3014,12 @@ window.phaseNotes={
 };
 phaseNotes.goblet=phaseNotes.squat;
 phaseNotes.wallpushup=phaseNotes.pushup;
+Object.assign(phaseNotes,{
+ curl:['上臂尽量贴近身体，用屈肘带动手掌靠近肩部。','Keep the upper arms close as the elbows bend.','手腕保持自然，放下时不要甩动。','Keep neutral wrists and avoid swinging on the return.'],
+ forearmTurn:['肱二头肌参与屈肘位的旋后。','The biceps helps turn the palm up with a bent elbow.','前臂转回时上臂保持贴近身体。','Keep the upper arms close as your palms turn back.'],
+ sideBend:['骨盆尽量保持平稳，向一侧轻弯。','Keep the pelvis steady as you bend to the side.','控制回到直立，再向另一侧轻弯。','Return upright before switching sides.'],
+ neckTilt:['视线向前，只做小幅侧倾。','Look ahead and use only a slight tilt.','双肩放松，不用手去拉头。','Relax the shoulders and do not pull on your head.']
+})
 </script>
 <script>(() => {
 'use strict';
@@ -2530,7 +3045,7 @@ window.systems = [
  mechanism:['平视收下巴时，上段颈椎轻屈，下段相对伸展。头向后平移一点，视线仍能留在屏幕上。低头看手机时，视线会随着头一起向下。','A small chin glide combines upper neck flexion with relative extension lower down. Your head travels back while your gaze stays level. Looking down at a phone changes both head position and gaze.'],
  experiment:['坐稳，找一个与眼睛等高的字。轻轻点头一次，再看着那个字把下巴水平后移一点。用手指在下巴前方做参照，不用手推。','Sit comfortably and pick a letter at eye level. Nod once, then look at the letter and draw the chin straight back a little. Hold a finger in front of your chin as a reference without pushing.'],
  watch:['保持呼吸，下颌放松。练琴或办公后可以短暂换姿，出现头晕、放射痛或手麻就停。','Breathe and relax your jaw. Change position after desk work or music practice. Stop for dizziness, radiating pain or tingling in the hand.'],
- ids:['chin','rotate','W'], refs:[pub('Ordway · 颈椎分节运动 / Cervical motion',10025018),posture]
+ ids:['chin','rotate','W','neckTilt'], refs:[pub('Ordway · 颈椎分节运动 / Cervical motion',10025018),posture]
 },
 {
  id:'scap',name:['肩胛与胸廓','Scapula and rib cage'],
@@ -2554,7 +3069,7 @@ window.systems = [
  mechanism:['重量相同，重力作用线离肘轴越远，肘部需要抵抗的外力矩越大。握持时，前臂肌群也在稳定手腕，让力通过手掌传到前臂。','With the same weight, gravity creates a larger turning effect as its line of action moves farther from the elbow axis. Forearm muscles also steady the wrist as force passes from palm to forearm.'],
  experiment:['站稳，上臂贴身，握一只空塑料瓶。先让手臂自然下垂，再把前臂抬到水平，比较肘前侧的用力。只移动前臂，手腕尽量保持自然。','Stand with your upper arm at your side and hold an empty plastic bottle. Let the arm hang, then lift the forearm to horizontal. Notice the effort near the elbow while keeping the wrist comfortably aligned.'],
  watch:['推类动作让负荷落在掌根附近，避免靠大幅折腕支撑。出现手指麻木、刺痛或握力突然下降时停止。','In presses, keep the load near the heel of the hand and avoid letting the wrist fold far back. Stop for numbness, tingling or sudden loss of grip strength.'],
- ids:['wallpushup','pushup','bench','row','carry'],refs:[cc('肘 / Elbow','elbow-joint'),cc('腕手 / Hand and wrist','25060-anatomy-of-the-hand-and-wrist')]
+ ids:['wallpushup','pushup','bench','row','carry','curl','forearmTurn'],refs:[cc('肘 / Elbow','elbow-joint'),cc('腕手 / Hand and wrist','25060-anatomy-of-the-hand-and-wrist')]
 },
 {
  id:'spine',name:['脊柱与躯干','Spine and trunk'],
@@ -2562,7 +3077,7 @@ window.systems = [
  mechanism:['猫牛式主动屈伸脊柱。鸟狗式则要在手脚移动时减少躯干跟着旋转。做抗旋转推举时，双手离胸口越远，侧向拉力对躯干的转动作用通常越大。','In cat–cow the spine bends and extends. In bird dog the trunk resists turning as the limbs move. During a Pallof press a sideways pull generally has more leverage as the hands move farther from the chest.'],
  experiment:['四点跪姿轻做两次猫牛式。回到舒适中间位，右脚沿地面向后滑，再试着把脚抬离地面一点，比较哪种更容易保持裤腰平稳。','On hands and knees, try two gentle cat–cows. Return to a comfortable midpoint. Slide your right foot back on the floor, then lift it slightly and compare how steady your waistband stays.'],
  watch:['手腕或膝盖不适可以改为仰卧死虫式。若保持姿势需要一直屏气，缩短伸出的距离，先恢复平稳呼吸。','Try a supine dead bug if kneeling or hand support feels uncomfortable. If you have to hold your breath, shorten the reach and restore easy breathing.'],
- ids:['cat','rotate','bird','deadbug','pallof','carry'],refs:[ace,core]
+ ids:['cat','rotate','bird','deadbug','pallof','carry','sideBend'],refs:[ace,core]
 },
 {
  id:'hip',name:['髋关节与骨盆','Hip and pelvis'],
@@ -2613,7 +3128,7 @@ window.courses = [
  example:['例如，熟悉弹力带划船后可先轻松排练，再试两组，每组 8–10 次。结束时感觉还能稳定做约 2 次，称为保留 2 次余力。拉肘时上臂后移、肩胛靠近，放回时控制回弹。休息到能稳定重复。','For example, once familiar with band rows, rehearse a few easy reps before trying two sets of 8–10. Having two reps in reserve means feeling able to do about two more with good control. Draw your elbows back, let the blades come closer and control the return. Rest long enough to repeat with control.'],
  progress:['例如两组分别做了 10 次和 8 次，先维持阻力，关注后几次的控制。若多次练习都能稳定达到目标上限且仍有余力，可考虑小幅增加阻力。保持幅度和器械一致。','For example, after sets of 10 and 8, keep the resistance and focus on good control near the end. If you repeatedly reach the upper target with good form and effort to spare, consider a small resistance increase. Keep the range and equipment consistent.'],
  trap:['图谱显示某块肌肉参与动作，可能只是维持姿势。热身、牵拉和正式训练组的作用不同。初学阶段无需每组练到力竭。','A highlighted muscle may simply steady the body. Warm-ups, stretches and work sets serve different purposes. Beginners can progress without taking every set to failure.'],
- ids:['goblet','rdl','bench','press','pulldown','bandrow','row','pushup','splitSquat','calfraise','wallpushup','toes'],refs:[acsm,aerobic,['Sports Medicine · 高效抗阻训练 / Strength programme design','https://link.springer.com/article/10.1007/s40279-021-01490-1']],
+ ids:['curl','goblet','rdl','bench','press','pulldown','bandrow','row','pushup','splitSquat','calfraise','wallpushup','toes'],refs:[acsm,aerobic,['Sports Medicine · 高效抗阻训练 / Strength programme design','https://link.springer.com/article/10.1007/s40279-021-01490-1']],
  quiz:{q:['划船设定为两组各 8–10 次。第一组 10 次，第二组 8 次已很吃力，下次如何安排？','Your row target is two sets of 8–10. You did 10, then a hard 8. What is a reasonable next step?'],
  options:[['立刻换更强的带子','Use a stronger band immediately'],['维持阻力，先提高第二组质量','Keep resistance and improve set two'],['缩短幅度凑足次数','Cut the range to reach ten']],
  correct:1,why:['在同样幅度下逐步增加稳定次数，才能判断原有负荷是否已适应。','More controlled reps at the same range make it easier to tell when you are ready for more resistance.']}
@@ -2625,7 +3140,7 @@ window.courses = [
  example:['下肢训练后想舒展，可扶墙伸直后膝，每侧约 25 秒。再试后膝微屈的版本，感受腓肠肌与比目鱼肌的差别。只选一种也可以，最后走几步。','After lower-body work, try a straight-knee wall stretch for about 25 seconds per side. Compare it with a bent-knee version to explore the two calf muscles. One variation is enough if preferred. Walk a few steps afterwards.'],
  progress:['隔一段时间在相同条件下重做原动作，观察舒适范围。若想把新角度用起来，加入缓慢主动运动或该范围内的轻阻力练习。','Revisit the original movement under similar conditions. Notice the comfortable range and practise slow active movements or light resistance within it.'],
  trap:['最大力量或爆发训练前，优先进行动态准备与专项排练。若需要短时静态拉伸，之后再做动态准备。练后拉伸可选，单靠它未必能减轻次日酸痛。','Before maximal or explosive efforts, prioritise dynamic preparation and rehearsal. Follow any brief static stretches with movement. Post-workout stretching is optional and may do little for next-day soreness.'],
- ids:['calf','kneeCalf','ham','flexor','chestStretch','latStretch'],refs:[flex,calf,pub('Zhang · 练后恢复 / Recovery',41103301),pub('Ingram · 活动范围机制 / Range mechanisms',40180774)],
+ ids:['calf','kneeCalf','ham','flexor','chestStretch','latStretch','neckTilt','sideBend','forearmTurn'],refs:[flex,calf,pub('Zhang · 练后恢复 / Recovery',41103301),pub('Ingram · 活动范围机制 / Range mechanisms',40180774)],
  quiz:{q:['小腿拉伸时为什么要试不同膝角？','Why try different knee angles during a calf stretch?'],
  options:[['屈膝能完全隔离比目鱼肌','A bent knee fully isolates soleus'],['屈膝会让两块肌肉都更长','Bending lengthens both muscles'],['腓肠肌跨过膝，比目鱼肌只跨踝','Only gastrocnemius crosses the knee']],
  correct:2,why:['屈膝会改变腓肠肌在膝部的长度。两种姿势都可能牵拉到比目鱼肌，牵拉重点有所变化。','Knee flexion changes gastrocnemius length at the knee. Both positions can stretch soleus, with a different emphasis.']}
@@ -2708,7 +3223,7 @@ window.courses = [
 <script>'use strict'
 // Only content + in-memory navigation. Practice playback, saved preferences and
 // local history have a single owner in app.js.
-window.createAcademy=({L,T,btn,ico,fig,book,presets,thumbs,study,dose,dur,duration,eCount,modal,close,loadPlan,customPlan,changePage})=>{
+window.createAcademy=({areaRoutine,L,T,btn,ico,fig,book,presets,thumbs,study,dose,dur,duration,eCount,modal,close,loadPlan,customPlan,changePage})=>{
  const $=s=>document.querySelector(s)
  const join=rows=>rows.join('')
  const rail=(items,selected,act)=>'<div class="chips">'+join(Object.entries(items).map(([key,name])=>btn(act+':'+key,T(name),key===selected?'on':'','','aria-pressed="'+(key===selected)+'"')))+'</div>'
@@ -2763,23 +3278,109 @@ window.createAcademy=({L,T,btn,ico,fig,book,presets,thumbs,study,dose,dur,durati
  const sources=refs=>'<div class="refs">'+join(refs.map(([name,url])=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+name+' ↗</a>'))+'</div>'
  const moveLinks=ids=>'<div class="moveLinks">'+join(ids.map(id=>btn('single:'+id,fig(book[id])+'<span>'+T(book[id].name)+'</span>'+ico('home',17),'moveLink')))+'</div>'
  const label=(name,detail)=>'<div><h1>'+name+'</h1><p class="tagline">'+detail+'</p></div>'
+ // Index into the original catalog so each entry keeps its existing preview and playback.
+ const routes={
+   chest:[['胸部','Chest'],[14,21],['wallpushup','pushup']],
+   back:[['背部','Back'],[2,17,18,12,21],['wall','row','bird']],
+   leg:[['腿部','Legs'],[10,13,4,7,19,20],['squat','side','splitSquat','calfraise']],
+   shoulder:[['肩部','Shoulders'],[9,2,15,21],['wall','push','W','reach']],
+   hip:[['臀髋','Hips'],[11,16,6,4,19],['bridge','bird','side']],
+   arm:[['手臂','Arms'],[14,17,12],['curl','wallpushup','row']],
+   core:[['核心','Core'],[3,6,12,19],['bird','deadbug','bridge']],
+   neck:[['颈部','Neck'],[1,8,2],['W','wall','chin']],
+   cardio:[['心肺','Cardio'],[22,23,24],['walk']]
+ }
+ const levels={all:['难度不限','All levels'],basic:['入门','Beginner'],regular:['基础','Basic'],advanced:['进阶','Advanced']}
+ const kits={all:['器械不限','All equipment'],none:['无需器械','No gym equipment'],mat:['垫上','Mat'],wall:['靠墙','Wall'],weights:['哑铃','Dumbbells'],band:['弹力带','Band'],chair:['椅子','Chair'],gym:['固定器械','Gym equipment']}
+ const venues={all:['场地不限','All locations'],home:['居家','Home'],gym:['健身房','Gym'],outdoor:['户外','Outdoors'],pool:['泳池','Pool']}
+ function classify(p,i){
+   const tags=Object.keys(equipment).filter(k=>p.list.some(id=>equipment[k].split(' ').includes(id)))
+   const machine=tags.some(k=>['bench','pulldown','bike'].includes(k))
+   const weights=tags.includes('single')||tags.includes('pair')
+   const places=tags.includes('swim')?['pool']:machine?['gym']:p.list.includes('walk')?['outdoor']:['home','gym']
+   return {level:[13,14,15,16,18,19,20,24].includes(i)?'advanced':[0,1,2,3,7,8,9,11,21,22].includes(i)?'basic':'regular',
+     tags:tags.concat(machine?['gym']:[],weights?['weights']:[],!machine&&!weights&&!tags.includes('band')&&!tags.includes('swim')?['none']:[]),places}
+ }
+ const info=catalog.map(classify)
+ let selectedArea='all',level='all',kit='all',venue='all'
+ function options(id,label,choices,value){
+   return '<select id="'+id+'" aria-label="'+label+'">'+join(Object.entries(choices).map(([k,name])=>'<option value="'+k+'"'+(k===value?' selected':'')+'>'+T(name)+'</option>'))+'</select>'
+ }
+ function clearFilters(){category=scope=level=kit=venue='all'}
+ function selectedRoutine(time){
+   const r=routes[selectedArea]
+   if(!r)return null
+   if(time!==0){
+     const routine=areaRoutine(selectedArea,time)
+     if(!routine)return null
+     const label=time===1?['练前热身',' warm-up']:['练后拉伸',' stretch']
+     return {...routine,name:[r[0][0]+label[0],r[0][1]+label[1]]}
+   }
+   return {name:[r[0][0]+'正式训练',r[0][1]+' workout'],list:[...r[2]]}
+ }
+ function fullRoutine(){
+   const r=routes[selectedArea]
+   if(!r)return null
+   const stages=[1,0,2].map(selectedRoutine)
+   return {name:[r[0][0]+'完整跟练',r[0][1]+' full routine'],list:stages.flatMap(p=>p.list),stages}
+ }
+ function teach(){
+   if(!routes[selectedArea])return
+   const ids=[...new Set(fullRoutine().list)]
+   modal('areaTeach',T(routes[selectedArea][0])+L('动作教学',' exercises'),
+     '<p>'+L('点动作查看要领与注意事项，进入单项后可看分解与肌肉图谱。','Open an exercise to see cues and precautions. Enter practice for phases and anatomy.')+'</p>'+moveLinks(ids))
+   thumbs($('#modal'))
+ }
+
+ function byArea(){
+   const route=routes[selectedArea]
+   const choices=Object.entries(routes).map(([id,[name]])=>btn('courseArea:'+id,T(name),selectedArea===id?'on':'','','aria-pressed="'+(selectedArea===id)+'"'))
+   const heading='<div class="areaHeading"><h2 id="byArea">'+L('按部位选课','Choose a focus')+'</h2>'+
+     btn('courseArea:all',L('全部课程','All courses'),'link','','aria-pressed="'+(!route)+'"')+'</div>'
+   const picker='<div class="areaPicker" role="group" aria-labelledby="byArea">'+join(choices)+'</div>'
+   if(!route)return heading+picker
+   const plans=[1,0,2].map(time=>{
+     const routine=selectedRoutine(time)
+     if(!routine)return '<p class="noStretch">'+L('该部位暂无专项拉伸课。','No dedicated stretch yet.')+'</p>'
+     const label=time===1?L('练前热身','Warm-up'):time===0?L('正式训练','Workout'):L('练后拉伸','Stretch')
+     return btn('areaPlan:'+time,fig(book[routine.list[0]])+'<span><b>'+label+'</b><small>'+eCount(routine.list.length)+' · '+dur(routine)+'</small></span>'+ico('next',16),'areaLesson',T(routine.name)+' · '+dur(routine))
+   })
+   const full=fullRoutine()
+   return heading+picker+'<div class="areaLessons">'+join(plans)+'</div><div class="areaActions">'+
+    btn('fullPlan',ico('play',16)+L('完整跟练','Full routine')+' · '+dur(full),'primary')+btn('areaTeach',ico('book',16)+L('动作教学','How to'),'outline')+'</div>'
+ }
  function coursePage(){
-   const items=catalog.map((p,i)=>[p,i]).filter(([p,i])=>(category==='all'||category===p.type)&&
+   const route=routes[selectedArea]
+   const source=route?route[1].map(i=>[catalog[i],i]):catalog.map((p,i)=>[p,i])
+   const items=source.filter(([p,i])=>(category==='all'||category===p.type)&&
+     (level==='all'||level===info[i].level)&&(kit==='all'||info[i].tags.includes(kit))&&
+     (venue==='all'||info[i].places.includes(venue))&&
      (scope==='all'||(scope==='daily'?i<13:scope==='short'?duration(p)<=300:!p.list.some(id=>study(book[id])))))
-   const opts={all:['不限','All formats'],daily:['13 门日常课','13 routines'],short:['5 分钟内','Up to 5 min'],guided:['全程跟练','Guided only']}
-   const heading=label(L('课程中心','Courses'),L('按目标选课，先查看顺序和所需器械。','Choose a goal, then check the order and equipment.'))
+   const opts={all:['类型不限','All formats'],daily:['13 门日常课','13 routines'],short:['5 分钟内','Up to 5 min'],guided:['全程跟练','Guided only']}
+   const heading='<h1>'+L('课程中心','Courses')+'</h1>'
    const own=customPlan()
    $('main').innerHTML='<div class="titleRow">'+heading+btn('custom',ico('edit',17)+L('自定义课程','Build routine'),'outline')+'</div>'+
-    '<div class="catalogBar">'+rail(groups,category,'courseGroup')+'<select id="courseScope" aria-label="'+L('筛选课程','Course filter')+'">'+
-    join(Object.entries(opts).map(([key,name])=>'<option value="'+key+'"'+(scope===key?' selected':'')+'>'+T(name)+'</option>'))+'</select></div>'+
-    (own?'<div class="ownCourse">'+btn('inspect:own',ico('heart',18)+T(own.name)+' · '+eCount(own.list.length)+ico('next',15),'link')+'</div>':'')+
+    '<section class="areaCourses" aria-labelledby="byArea">'+byArea()+'</section>'+
+    '<div class="areaHeading"><h2 class="relatedHeading" role="status">'+(route?T(route[0])+L('相关课程',' courses'):L('课程目录','Catalog'))+' · '+items.length+'</h2>'+
+      btn('courseReset',L('重置筛选','Reset filters'),'link')+'</div>'+
+    (route?'':'<div class="catalogBar">'+rail(groups,category,'courseGroup')+'</div>')+
+    '<div class="courseFilters">'+options('courseScope',L('课程类型','Course format'),opts,scope)+options('courseLevel',L('课程难度','Course level'),levels,level)+
+      options('courseKit',L('训练器械','Equipment'),kits,kit)+options('courseVenue',L('训练场地','Location'),venues,venue)+'</div>'+
+    (own&&!route?'<div class="ownCourse">'+btn('inspect:own',ico('heart',18)+T(own.name)+' · '+eCount(own.list.length)+ico('next',15),'link')+'</div>':'')+
     '<div class="classCards">'+join(items.map(([p,i])=>btn('inspect:'+i,
-     '<div class="classArt">'+fig(book[p.cover])+'<small>'+T(groups[p.type])+'</small></div>'+
+     '<div class="classArt">'+fig(book[p.cover])+'<small>'+T(groups[p.type])+' · '+T(levels[info[i].level])+'</small></div>'+
      '<span class="classCopy"><strong>'+T(p.name)+'</strong><span>'+T(p.intro)+'</span>'+
      '<small>'+ico('time',16)+dur(p)+' · '+eCount(p.list.length)+(p.list.some(id=>study(book[id]))?L(' · 含示范',' · Demo'):'')+'</small>'+
      '<span class="kit">'+needs(p.list)+'</span></span>','classCard panel')))+'</div>'+
-    (items.length?'':'<div class="empty"><p>'+L('当前条件下没有匹配课程。','No matching courses.')+'</p>'+btn('courseReset',L('查看全部课程','Show all'),'outline')+'</div>')
-   $('#courseScope').onchange=ev=>{scope=ev.target.value;coursePage();$('#courseScope').focus({preventScroll:true})}
+    (items.length?'':'<div class="empty"><p>'+L('当前条件下没有匹配课程。','No matching courses.')+'</p>'+btn('courseReset',L('清除筛选条件','Clear filters'),'outline')+'</div>')+
+    '<div class="findMoves">'+btn('findMoves',L('浏览全部单项动作','Browse individual exercises')+ico('next',16),'link')+'</div>'
+   for(const id of ['courseScope','courseLevel','courseKit','courseVenue']){
+     $('#'+id).onchange=()=>{
+       scope=$('#courseScope').value;level=$('#courseLevel').value
+       kit=$('#courseKit').value;venue=$('#courseVenue').value
+       coursePage();$('#'+id).focus({preventScroll:true})
+     }
+   }
    thumbs()
  }
  function inspect(key){
@@ -2851,10 +3452,17 @@ window.createAcademy=({L,T,btn,ico,fig,book,presets,thumbs,study,dose,dur,durati
  }
  function act(key,v){
    switch(key){
+    case 'courseArea':
+     if(v!=='all'&&!Object.hasOwn(routes,v))break
+     selectedArea=v
+     clearFilters()
+     coursePage()
+     $('[data-action="courseArea:'+v+'"]').focus({preventScroll:true})
+     break
     case 'inspect':inspect(v);break
     case 'join':loadPlan(v==='own'?customPlan():catalog[v]);break
     case 'courseGroup':category=v;coursePage();break
-    case 'courseReset':category=scope='all';coursePage();break
+    case 'courseReset':clearFilters();coursePage();$('[data-action="courseReset"]').focus({preventScroll:true});break
     case 'trackType':openTopic(v,'');break
     case 'principle':case 'system':openTopic(key,v);break
     case 'quiz':{
@@ -2865,7 +3473,7 @@ window.createAcademy=({L,T,btn,ico,fig,book,presets,thumbs,study,dose,dur,durati
     }
    }
  }
- return {coursePage,learnPage,act,context,needs,resetLesson:()=>{lessonId='';answer=-1}}
+ return {coursePage,selectedRoutine,fullRoutine,teach,learnPage,act,context,needs,resetLesson:()=>{lessonId='';answer=-1}}
 }
 </script>
 <script>(()=>{
@@ -2908,7 +3516,7 @@ function save(data=db){
 }
 let {en,stars,history,speed,sound}=db
 const L=(a,b)=>en?b:a,T=a=>a[+en], pad=x=>String(x).padStart(2,'0'),clock=t=>pad(Math.floor(t/60))+':'+pad(Math.floor(t%60)), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
-const areas={all:['全部','All'],neck:['颈部','Neck'],shoulder:['肩部','Shoulders'],back:['背部','Back'],chest:['胸与手臂','Chest & arms'],cardio:['心肺','Cardio'],core:['核心','Core'],hip:['髋部','Hips'],leg:['腿踝','Legs & ankles'],saved:['收藏','Favorites']}
+const areas={all:['全部','All'],neck:['颈部','Neck'],shoulder:['肩部','Shoulders'],back:['背部','Back'],chest:['胸部','Chest'],arm:['手臂','Arms'],cardio:['心肺','Cardio'],core:['核心','Core'],hip:['髋部','Hips'],leg:['腿踝','Legs & ankles'],saved:['收藏','Favorites']}
 const kinds={mobility:['活动度','Mobility'],control:['控制','Control'],strength:['力量','Strength'],stretch:['拉伸','Stretch'],balance:['平衡','Balance'],power:['爆发力','Power'],cardio:['有氧','Cardio']}
 const presets=[
  {name:['全身舒展','Full-body flow'],list:['reach','W','rotate','hinge','squat','cat','bird','bridge']},
@@ -2957,6 +3565,10 @@ function btn(a,content,cl='',label='',attr=''){return '<button type="button" dat
 const ib=(a,i,label,cl='iconBtn',attr='')=>btn(a,ico(i),cl,label,attr)
 let plan=presets[0],idx=0,view='home',tab=0,sel=0,area='all',query='',zone='serratus',cam=19,draft=[],full=false,tipTimer
 let phase='preview',run=false,ts=0,pre=0,demo=1.88,drag=null,complete=new Set(),elapsed=0,autoDemo=!matchMedia('(prefers-reduced-motion: reduce)').matches,voiceLast='',spent=0
+// Keep the exercise clock, completion credit and seek flag separate from the observed pose.
+const observing=()=>tab===3&&!full
+const loopDemo=()=>autoDemo&&(phase==='preview'||observing())
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 let thumbCache={},currentModal='',focusRet=null
 const cur=()=>book[plan.list[idx]],timing=window.AcademyTiming
 const {seconds:secs,swap:hasSwap,study}=timing
@@ -2966,13 +3578,13 @@ const dur=p=>clock(duration(p))
 const eCount=n=>L(n+' 个动作',n+(n===1?' move':' moves')),nCount=n=>L(n+' 次',n+(n===1?' rep':' reps'))
 const dose=e=>study(e)?L('教学演示','Demo only'):e.mode==='duration'?clock(e.tempo):e.mode==='hold'?L('每侧 '+e.tempo+' 秒',e.tempo+'s / side'):e.mode==='split'?L('每侧 '+e.reps/2+' 次',e.reps/2+' reps / side'):e.id==='march'?L(e.reps+' 步',e.reps+' steps'):nCount(e.reps)
 const pages={home:['跟练教室','Practice'],courses:['课程中心','Courses'],grid:['动作百科','Moves'],user:['人体图谱','Anatomy'],learn:['训练知识','Learn'],log:['练习记录','History']}
-const compact={home:['跟练','Train'],courses:['课程','Plans'],grid:['动作','Moves'],user:['图谱','Body'],learn:['知识','Learn']}
+const compact={home:['跟练','Train'],courses:['课程','Plans'],grid:['找动作','Moves'],user:['图谱','Body'],learn:['知识','Learn']}
 const navIcons={home:'home',courses:'log',grid:'grid',user:'user',learn:'book'}
 const customPlan=()=>db.custom?.length?{name:['我的课程','My routine'],list:db.custom}:null
 let kind='all'
 const msg=(t)=>{const x=$('#toast');x.innerText=t;x.className='show';clearTimeout(tipTimer);tipTimer=setTimeout(()=>x.className='',2400)}
 function header(){
- const navigation=Object.keys(navIcons).map(id=>btn('page:'+id,ico(navIcons[id],19)+'<span class="long">'+T(pages[id])+'</span><span class="short">'+T(compact[id])+'</span>',view===id?'active':'',T(pages[id]))).join('')
+ const navigation=Object.keys(navIcons).map(id=>btn('page:'+id,ico(navIcons[id],19)+'<span class="long">'+T(pages[id])+'</span><span class="short">'+T(compact[id])+'</span>',view===id?'active':'',id==='grid'?L('找动作 · 动作百科','Moves'):T(pages[id]))).join('')
  const lang='<div class="lang">'+btn('lang:0','中',en?'':'on','中文')+btn('lang:1','EN',en?'on':'','English')+'</div>'
  $('header').innerHTML='<div class="bar"><button class="brand" data-action="brandHome" aria-label="'+L('奶龙身体训练学院','Nailong Training Academy')+'"><img src="'+$('link[rel=icon]').href+'" alt=""><span class="long">'+L('奶龙身体训练学院','Nailong Academy')+'</span><span class="short">'+L('训练学院','Academy')+'</span></button><nav>'+navigation+'</nav><div class="tools">'+lang+
    ib('page:log','log',T(pages.log),'iconBtn'+(view==='log'?' active':''))+ib('help','help',L('使用与安全','Help & safety'))+'</div></div>'
@@ -2998,7 +3610,7 @@ function thumbs(root=document){
    im.src=thumbCache[id]
  }
 }
-const academy=createAcademy({L,T,btn,ico,fig,book,presets,thumbs,study,dose,dur,duration,eCount,modal,close,loadPlan,customPlan,changePage})
+const academy=createAcademy({areaRoutine,L,T,btn,ico,fig,book,presets,thumbs,study,dose,dur,duration,eCount,modal,close,loadPlan,customPlan,changePage})
 function render(){
  header();$('main').className=view
  if(view==='home')practice()
@@ -3017,12 +3629,19 @@ function practice(){
  // Replacing main also replaces the nodes covered by the display cache.
  token=''
  drag=null
- const e=cur()
+ const e=cur(),inspect=tab===3
+ $('main').classList.toggle('review',inspect)
+ const anglesBar='<div class="viewpoints" role="group" aria-label="'+L('观察视角','Viewpoint')+'">'+
+   [[0,L('正面','Front')],[73,L('侧面','Side')],[180,L('背面','Back')]].map(([a,name])=>btn('view:'+a,name)).join('')+'</div>'
+ const studyButton=btn('observe',ico('book',18)+L('动作分解','Phases'),'observeLink')
+ const lessonPanel='<section id="lesson" class="panel"></section>'
  $('main').innerHTML='<div class="titleRow"><div class="planTitle">'+btn('plans',T(plan.name)+ico('down',24),'planName')+'<span>'+eCount(plan.list.length)+'</span><span>'+ico('time',17)+dur(plan)+'</span></div>'+btn('custom',ico('edit',18)+L('自定义课程','Build routine'),'outline')+'</div>'+
- '<div class="classroom"><section id="player" class="panel '+(full?'full':'')+'"><div class="scene"><canvas id="model" aria-label="'+T(e.name)+'" role="img"></canvas><div id="status"></div><div class="sceneBtns">'+ib('audio',sound?'sound':'mute',L('语音提示','Voice cues'),'glass','id="audio"')+ib('full',full?'small':'fit',L('专注模式','Focus mode'),'glass','id="fit"')+'</div><div id="big"></div><div id="cue"></div>'+btn('angle',ico('rotate',19)+'<span id="angleLabel">3D</span>','glass turn',L('切换视角，也可左右拖动奶龙','Cycle views or drag horizontally'))+'</div>'+
- '<div class="deck"><div class="seek"><b id="now"></b><input type="range" min="0" max="1000" step="1" value="0" id="track" aria-label="'+L('动作进度','Seek in exercise')+'"><span id="length"></span></div><div class="controls">'+btn('speed',speed+'×','speed',L('调节速度','Playback speed'))+'<div class="group">'+ib('prev','prev',L('上一动作','Previous exercise'),'iconBtn',idx?'':'disabled')+btn('play','','primary','', 'id="play"')+ib('next','next',L('下一动作','Next exercise'),'iconBtn',idx===plan.list.length-1?'disabled':'')+'</div>'+ib('reset','reset',L('重新演示','Reset demo'),'iconBtn')+'</div></div></section><section id="lesson" class="panel"></section></div>'+
+ '<div class="classroom"><section id="player" class="panel '+(full?'full':'')+'"><div class="scene"><canvas id="model" aria-label="'+T(e.name)+'" role="img"></canvas><div id="status"></div><div class="sceneBtns">'+ib('audio',sound?'sound':'mute',L('语音提示','Voice cues'),'glass','id="audio"')+ib('full',full?'small':'fit',L('专注模式','Focus mode'),'glass','id="fit"')+'</div><div id="big"></div><div id="cue"></div>'+btn('angle',ico('rotate',19)+'<span id="angleLabel">3D</span>','glass turn',L('切换视角，也可左右拖动奶龙','Cycle views or drag horizontally'))+anglesBar+'</div>'+
+ (inspect?observation(e):'')+
+ '<div class="deck"><div class="seek"><span class="practiceState"></span><b id="now"></b><input type="range" min="0" max="1000" step="1" value="0" id="track" aria-label="'+L('动作进度','Seek in exercise')+'"><span id="length"></span></div><div class="controls">'+btn('speed',speed+'×','speed',L('调节速度','Playback speed'))+'<div class="group">'+ib('prev','prev',L('上一动作','Previous exercise'),'iconBtn',idx?'':'disabled')+btn('play','','primary','', 'id="play"')+ib('next','next',L('下一动作','Next exercise'),'iconBtn',idx===plan.list.length-1?'disabled':'')+'</div>'+ib('reset','reset',L('重新演示','Reset demo'),'iconBtn')+
+ btn('restart',ico('reset',17)+L('从头练','Restart'),'outline restart')+studyButton+'</div></div></section>'+(inspect?'':lessonPanel)+'</div>'+
  '<section id="queue"><div class="row"><h2>'+L('练习顺序','Routine')+'</h2><span class="count">'+progressText()+'</span></div><div id="strip">'+plan.list.map((id,i)=>btn('choose:'+i,'<div class="tileArt">'+fig(book[id])+'<span class="no '+(complete.has(i)?'done':'')+'">'+(complete.has(i)?ico('check',15):pad(i+1))+'</span></div><strong>'+T(book[id].name)+'</strong><small>'+dose(book[id])+' · '+clock(Math.ceil(total(book[id])))+'</small>','tile'+(i===idx?' current':''))).join('')+'</div></section>'+
- '<footer>'+btn('help',ico('shield',17)+L('跟练须知与安全提示','Practice & safety'))+'<span>Nailong Academy</span></footer>'
+ (inspect?lessonPanel:'')+'<footer>'+btn('help',ico('shield',17)+L('跟练须知与安全提示','Practice & safety'))+'<span>Nailong Academy</span></footer>'
  lesson();thumbs();syncFocusMode();resize();update();ro?.disconnect();ro?.observe($('#model'))
  const strip=$('#strip'),tile=$('.tile.current')
  tile.setAttribute('aria-current','step')
@@ -3030,7 +3649,7 @@ function practice(){
  $('#model').onpointerdown=ev=>{drag={x:ev.clientX,a:cam};ev.target.setPointerCapture(ev.pointerId)}
  $('#model').onpointermove=ev=>{if(drag){cam=(drag.a+(ev.clientX-drag.x)*.6+720)%360;draw()}}
  $('#model').onlostpointercapture=()=>drag=null
- $('#track').oninput=ev=>{pause();pre=0;skipFlag=true;phase='work';ts=Math.min(+ev.target.value/1000*total(e),total(e)-.025);update();draw()}
+ $('#track').oninput=ev=>{if(observing())return;pause();pre=0;skipFlag=true;phase='work';ts=Math.min(+ev.target.value/1000*total(e),total(e)-.025);update();draw()}
  syncAnimation()
 }
 function studyText(e){
@@ -3055,36 +3674,56 @@ function cycleLabels(e){
   default:return e.cues.map(T)
  }
 }
+function observation(e){
+ const labels=cycleLabels(e),notes=phaseNotes[e.id]
+ const targets=labels.map((_,i)=>e.muscles[phaseTargets[e.id]?.[i]??i])
+ const choices=targets.map((target,i)=>btn('studyPhase:'+i,
+  '<span class="phaseMap" aria-hidden="true">'+atlas([target[0]],target[0])+'</span>'+
+  '<span><strong>'+pad(i+1)+' '+labels[i]+'</strong><small>'+target[1+en]+'</small></span>',
+  'phaseNote','','aria-pressed="false"')).join('')
+ const insights=targets.map(([id,zh,eng],i)=>btn('inspectZone:'+id,
+   '<span class="insightMap" aria-hidden="true">'+atlas([id],id)+'</span><span><b>'+L('观察 · ','Focus · ')+[zh,eng][en]+'</b>'+notes[2*i+en]+'</span>'+ico('next',17),
+   'insight','','hidden title="'+L('查看人体图谱','View anatomy')+'"')).join('')
+ const swap=e.mode==='alternate'||hasSwap(e)?btn('swapDemo',ico('rotate',16)+L('换侧看','Other side'),'swapDemo'):''
+ return '<div class="observation"><div class="studyHead"><h2>'+T(e.name)+'</h2>'+(swap||'<small>'+dose(e)+' · '+T(e.equip)+'</small>')+'</div>'+
+  '<div class="phaseChoice" role="group" aria-label="'+L('动作分解','Phases')+'">'+choices+'</div>'+
+  '<div class="insights">'+insights+'</div></div>'
+}
 function breakdown(e){
- const notes=phaseNotes[e.id],label=cycleLabels(e)
- const cards=[0,1].map(i=>{
-   const target=e.muscles[phaseTargets[e.id]?.[i]??i]
-   const map='<span class="phaseMap" aria-hidden="true">'+atlas([target[0]],target[0])+'</span>'
-   return btn('studyPhase:'+i,map+'<span><strong>'+('0'+(i+1))+'　'+label[i]+'</strong><small>'+L('观察 ','Focus on ')+target[1+en]+'</small>'+notes[i*2+en]+'</span>','phaseNote')
- }).join('')
- const both=e.mode==='alternate'||hasSwap(e)
  return '<div class="breakdown"><p>'+T(e.purpose)+'</p><div class="sideTools">'+
   btn('repeatDemo',ico('play',16)+L('循环示范','Loop demo'),'link')+
-  (both?btn('swapDemo',ico('rotate',16)+L('换侧看','Other side'),'link'):'')+
-  '</div><small>'+L('点选阶段暂停看动作。切换到分解预览将结束当前动作的计时。','Select a phase to freeze the demo. Studying a phase ends this step’s timer.')+'</small>'+
-  cards+
+  btn('detail',ico('book',17)+L('查看图谱与资料','Anatomy & sources'),'link')+'</div>'+
+  '<small>'+L('选择阶段查看定格，切换视角或循环示范都保留跟练进度。','Freeze a phase, change views or loop a demo without losing your place.')+'</small>'+
   '<p class="note">'+L('肌群标色为结构示意，不能据此测量发力大小。','Highlights show structures, not the amount of force.')+'</p></div>'
+}
+function observePhase(){
+ const s=state()
+ pause()
+ full=false
+ // Copy the current frame, including side. Only move to a landmark when a phase is chosen.
+ if(!s.pv)demo=ts
+ autoDemo=false
+ tab=3
+ practice()
+ if(s.sw||phase==='prep')phasePreview(0)
+ window.scrollTo(0,0)
+ $('.phaseNote.now')?.focus({preventScroll:true})
 }
 function phasePreview(v,swap=false){
  const e=cur(),side=swap?-state().side:state().side
  pause()
- if(phase!=='preview')reset()
  const ct=timing.cycles[e.id],len=ct||e.tempo
  const part=timing.hold(e)?[.075,.48]:e.id==='speedStand'?[.24,.63]:[.34,.72]
  const offset=side===1?0:e.mode==='alternate'?e.tempo:hasSwap(e)?secs(e)/2:0
  demo=(offset+part[+v]*len)/timing.rate(e,speed)+(offset&&hasSwap(e)?5:0)
  autoDemo=false
  token='';update();draw();syncAnimation()
- if($('#model').getBoundingClientRect().bottom<90)$('#player').scrollIntoView({block:'center'})
+ if($('#model').getBoundingClientRect().top<0)window.scrollTo(0,0)
 }
 function highlight(s){
  if(tab!==3)return
  const phase=s.cn
+ document.querySelectorAll('.insight').forEach((el,i)=>el.hidden=i!==phase)
  document.querySelectorAll('.phaseNote').forEach((b,i)=>{
    const active=!s.sw&&i===phase
    if(active!==b.classList.contains('now')){
@@ -3135,7 +3774,7 @@ function pick(){
    const summary='<div><b>'+T(p.name)+'</b><span>'+eCount(p.list.length)+' · '+dur(p)+'</span></div>'
    return btn('plan:'+i,cover+summary+(selected?ico('check'):''),selected?'chosen':'')
  })
- modal('plans',L('选择课程','Choose routine'),btn('catalog',ico('book',17)+L('查看全部课程与专项','Browse all courses'),'link')+'<div class="planList">'+cards.join('')+'</div><p class="note">'+L('时长含开始准备、换边和动作间休息。切换课程会结束当前跟练，已完成的动作会保留在记录里。','Times include prep, side switches and breaks. Changing routines ends this session. Completed exercises stay in History.')+'</p>')
+ modal('plans',L('选择课程','Choose routine'),btn('catalog',ico('book',17)+L('按部位选课 · 热身、训练和拉伸','Browse courses by body area')+ico('next',16),'link areaShortcut')+'<div class="planList">'+cards.join('')+'</div><p class="note">'+L('时长含开始准备、换边和动作间休息。切换课程会结束当前跟练，已完成的动作会保留在记录里。','Times include prep, side switches and breaks. Changing routines ends this session. Completed exercises stay in History.')+'</p>')
  thumbs($('#modal'))
 }
 function custom(openOrder=false){
@@ -3150,24 +3789,128 @@ function custom(openOrder=false){
 function help(){
  modal('help',L('跟练须知','Practice guide'),'<div class="guide">'+[
  [L('先确认安全条件','Check safety first'),L('适用于一般健康成年人。技术示范用于学习路线，不按画面抢举器械。练习中出现疼痛或头晕请停止；胸痛、异常气短或濒晕等紧急症状请立即停止并寻求紧急帮助。','For generally healthy adults. Study technique without racing the animation. Stop for pain or dizziness. For chest pain, unusual shortness of breath or near-fainting stop immediately and seek emergency help.')],
- [L('先看一遍，再开始','Preview before starting'),L('预览和标有教学演示的步骤不记入跟播记录。选择队列中的动作只会预览，可从所选项开始。左右拖动奶龙可换视角。点击开始跟练后有 3 秒准备，动作之间休息 7 秒。暂停后可拖进度条分解动作。','The looping preview does not log progress. Drag Nailong to rotate. Start with 3 seconds of prep and 7 seconds between exercises. Pause and scrub to study a movement.')],
+ [L('先看一遍，再开始','Preview before starting'),L('预览和标有教学演示的步骤不记入跟播记录。选择队列中的动作只会预览，可从所选项开始。左右拖动奶龙可换视角。点击开始跟练后有 3 秒准备，动作之间休息 7 秒。点分解可保留进度，拖动进度条将使本次动作不计入完整跟播。','The looping preview does not log progress. Drag Nailong to rotate. Start with 3 seconds of prep and 7 seconds between exercises. Open Phases to study a movement without losing progress. Seeking disqualifies the current move from the log.')],
  [L('节奏与左右侧','Pace and sides'),L('左右均指你自己的身体。交替动作每侧各算一次。分侧练习留出 5 秒换边。语音可在右上角开启，使用设备支持的声音。调速会改变按次跟练与技术示范的时长，定时保持、有氧计时和休息不变。','Left and right refer to your own body. Each side counts as one alternating rep. Separate sets allow 5 seconds to switch. Enable speech at the top right if supported. Speed affects reps and technique clips, not timed holds, endurance timers or breaks.')],
  [L('按自己的范围练习','Choose your own range'),L('先轻松走动 5–10 分钟。用稳固的墙面和防滑垫。奶龙的身体比例和关节轨迹是教学示意，练到温和牵拉或可控用力即可。每个动作的次数和时间都是入门示例。','Warm up with 5–10 minutes of easy walking. Use a stable wall and non-slip mat. These stylized movements and doses are examples. Keep the effort controlled and the stretch gentle.')],
  [L('什么时候停下','When to stop'),L('出现疼痛、关节夹挤、麻木、无力或头晕时停止。近期受伤、手术后或活动明显受限请先咨询专业人员。持续或加重的不适需要就医。','Stop for pain, pinching, numbness, weakness or dizziness. Get individualized advice after injury or surgery, or if movement is severely restricted. Seek medical care for persistent or worsening symptoms.')],
  [L('关于教学内容','About the lessons'),L('肌肉图谱用于认识动作和相关组织，无法诊断体态问题或测量实际力量。每个动作的肌肉解析中附有资料。收藏和练习记录仅存于本浏览器。','The anatomy map explains movement, without diagnosing posture or measuring force. Open the muscle details for sources. Favorites and progress are stored in this browser only.')]
  ].map(([t,s])=>'<h3>'+t+'</h3><p>'+s+'</p>').join('')+'<div class="refs"><a target="_blank" rel="noopener noreferrer" href="https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack">AHA · Warning signs</a><a target="_blank" rel="noopener" href="https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/stretching/art-20546848">Mayo Clinic · Stretching</a><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39614059/">Sports Medicine · Flexibility</a><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/38834878/">Sports Medicine – Open · Posture</a></div></div>')
 }
+// A phase groups existing exercises by use, independent of their primary muscle.
+// Never save a suggestion over the user's own routine.
+const phasesForGoal={
+ chest:[['reach','cuff','wallpushup'],['chestStretch']],
+ shoulder:[['cuff','W','wall'],['chestStretch','latStretch']],
+ back:[['rotate','W','row'],['latStretch']],
+ arm:[['reach','cuff'],['forearmTurn']],
+ core:[['march','rotate','cat'],['sideBend']],
+ hip:[['march','hinge','side'],['flexor','ham']],
+ leg:[['march','ankle','squat'],['ham','calf','kneeCalf']],
+ neck:[['chin'],['neckTilt']],
+ cardio:[['march','ankle'],['calf','ham','flexor']]
+}
+const stageNames=[['全部动作','All moves'],['练前热身','Warm-up'],['练后拉伸','Stretch']]
+const goals=[
+ ['chest',/胸肌?|卧推|俯卧撑|chest|pecs?|bench\s*press/i],
+ ['back',/背部?|背阔肌|back|lats?/i],['shoulder',/肩|shoulder/i],
+ ['arm',/手臂|二头|三头|肘部|\barms?\b|biceps|triceps/i],
+ ['hip',/臀|髋|hip|glute/i],['leg',/腿|踝|深蹲|leg|squat/i],
+ ['core',/核心|腹|core|abs/i],['neck',/颈|neck/i],['cardio',/跑步|心肺|有氧|run|cardio/i]
+]
+let stage=0, suggestion=null
+// The course hub and the movement library use the same timed routines.
+function routineName(group,time){
+ if(!time||group==='all'||group==='saved')return stageNames[time]
+ const label=areas[group]
+ return [label[0]+stageNames[time][0],label[1]+' · '+stageNames[time][1]]
+}
+function areaRoutine(group,time){
+ const list=phasesForGoal[group]?.[time-1]
+ return list?.length?{name:routineName(group,time),list:[...list]}:null
+}
+function moveSearch(){
+ const term=query.trim().toLowerCase().replace(/\s+/g,' ')
+ const focus=goals.find(([,pattern])=>pattern.test(term))?.[0]
+ const after=/练后|训练后|练完|训练完|运动后|放松|拉伸|伸展|cool[ -]?down|post[ -]?workout|stretch|after/.test(term)||focus&&/后(?:怎么|做什么|找什么|的动作|动作|$)/.test(term)
+ const before=/练前|训练前|运动前|热身|暖身|warm[ -]?up|pre[ -]?workout|before/.test(term)||focus&&/前(?:怎么|做什么|找什么|的动作|动作|$)/.test(term)
+ // A named move or a targeted text search still behaves like a library lookup.
+ const explicit=!term||all.some(e=>e.name.some(name=>name.toLowerCase().includes(term)))
+ const groupTerm=focus||/^(训练|练|运动)?(前|后)?(热身|拉伸|放松|伸展|暖身)?$|^(warm[ -]?up|stretch|cool[ -]?down)$/.test(term)
+ const byArea=/^(?:练|训练)?(?:胸肌?|胸部|胸大肌|背|腿|肩|臀|手臂|腹|核心|胸肌训练|chest|pecs)$/.test(term)
+ const inferred=byArea||(!explicit&&groupTerm&&(before||after))
+ const time=inferred?(before?1:after?2:stage):stage
+ const group=inferred&&focus&&area!=='saved'?focus:area
+ const goal=group==='saved'&&inferred?focus:group
+ const guide=phasesForGoal[goal]?.[time-1]
+ let pool=all
+ if(time){
+   const ids=guide||[...new Set(Object.values(phasesForGoal).flatMap(pair=>pair[time-1]))]
+   pool=ids.map(id=>book[id])
+ }
+ const list=pool.filter(e=>(kind==='all'||e.kind===kind)&&
+   ((group!=='saved'||stars.includes(e.id))&&(time||!goal||goal==='saved'||goal==='all'||e.region===goal))&&
+   (inferred||[...e.name,...e.muscles.flat(),...e.equip,...areas[e.region],...kinds[e.kind]].join(' ').toLowerCase().includes(term)))
+ return {time,group,inferred,list}
+}
 function library(){
- $('main').innerHTML='<div class="titleRow"><h1>'+T(pages.grid)+'</h1>'+btn('custom',ico('edit',18)+L('自定义课程','Build routine'),'outline')+'</div><div class="filter"><div class="chips">'+Object.keys(areas).map(k=>btn('filter:'+k,(k==='saved'?ico('heart',16):'')+T(areas[k]),area===k?'on':'')).join('')+'</div><div class="filters"><select id="kind" aria-label="'+L('动作类型','Movement type')+'">'+Object.entries({all:['所有类型','All types'],...kinds}).map(([k,name])=>'<option value="'+k+'"'+(kind===k?' selected':'')+'>'+T(name)+'</option>').join('')+'</select><label class="search">'+ico('search',18)+'<input type="search" value="'+esc(query)+'" placeholder="'+L('搜索动作或肌肉','Exercise or muscle')+'"></label></div></div><div id="cards"></div>'
- $('.search input').setAttribute('aria-label',L('搜索动作或肌肉','Search exercises or muscles'))
- syncChoices()
+ const aim=['all','chest','back','shoulder','arm','leg','hip','core','neck','cardio','saved']
+ const filter=aim.map(k=>btn('filter:'+k,(k==='saved'?ico('heart',16):'')+T(areas[k]),'')).join('')
+ const stageButtons=stageNames.map((name,i)=>btn('stage:'+i,T(name))).join('')
+ const options=Object.entries({all:['所有类型','All types'],...kinds}).map(([k,name])=>'<option value="'+k+'"'+(kind===k?' selected':'')+'>'+T(name)+'</option>').join('')
+ $('main').innerHTML='<div class="titleRow"><h1>'+T(pages.grid)+'</h1>'+btn('custom',ico('edit',18)+L('自定义课程','Build routine'),'outline')+'</div>'+
+  '<div class="finder"><div class="filters"><label class="search">'+ico('search',18)+'<input type="search" value="'+esc(query)+'" aria-label="'+L('搜索动作、肌肉或训练场景','Search moves, muscles or goals')+'" placeholder="'+L('练胸前、练后拉伸…','Chest warm-up…')+'"></label>'+
+  '<select id="kind" aria-label="'+L('动作类型','Movement type')+'">'+options+'</select></div>'+
+  '<div class="stageBtns" role="group" aria-label="'+L('训练阶段','Workout phase')+'">'+stageButtons+'</div>'+
+  '<div class="chips" role="group" aria-label="'+L('按部位或收藏筛选','Body area or favorites')+'">'+filter+'</div></div>'+
+  '<div class="matchSummary" role="status"></div><div id="cards"></div>'
  $('#kind').onchange=ev=>{kind=ev.target.value;results()}
- $('.search input').oninput=ev=>{query=ev.target.value;results()};results()
+ $('.search input').oninput=ev=>{query=ev.target.value;results()}
+ results()
+}
+function setMoveFilter(a,v){
+ const {time,group,inferred}=moveSearch()
+ if(inferred){query='';$('.search input').value=''}
+ area=a==='filter'?v:group
+ stage=a==='stage'?+v:time
+ if(a==='showAll'){area='all';stage=0;query='';$('.search input').value=''}
+ if(a!=='filter')$('#kind').value=kind='all'
+ results()
+ if(a==='showAll')$('.search input').focus()
 }
 function results(){
- let list=all.filter(e=>(kind==='all'||e.kind===kind)&&(area==='all'||e.region===area||area==='saved'&&stars.includes(e.id))&&[...e.name,...e.muscles.flat(),...e.equip,...areas[e.region],...kinds[e.kind]].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
- $('#cards').innerHTML=list.map(e=>'<article class="panel">'+btn('single:'+e.id,fig(e)+'<div class="cardText"><b>'+T(e.name)+'</b><small>'+e.name[1-en]+'</small><div>'+T(kinds[e.kind])+' · '+dose(e)+' · '+T(e.equip)+'</div></div>','cardBtn')+heart(e)+'</article>').join('')||'<p class="empty">'+(area==='saved'?L('点动作旁的爱心即可收藏。','Tap the heart beside an exercise to save it.'):L('没有匹配的动作，试试其他关键词。','No matches. Try another search.'))+'</p>'
+ const {list,time,group}=moveSearch()
+ for(const b of document.querySelectorAll('.finder button')){
+   const on=['filter:'+group,'stage:'+time].includes(b.dataset.action)
+   b.classList.toggle('on',on)
+   b.setAttribute('aria-pressed',String(on))
+ }
+ $('#cards').classList.toggle('byStage',!!time)
+ const title=routineName(group,time)
+ suggestion=time&&phasesForGoal[group]&&list.length?{name:title,list:list.map(e=>e.id)}:null
+ const hint=!list.length?(group==='saved'?L('当前条件下没有收藏，点爱心可收藏动作。','No favorites match. Tap a heart to save a move.'):
+     time===2&&phasesForGoal[group]?.[1].length===0?L('这里还没有该部位的专项拉伸。可查看其他部位或清除筛选。','No dedicated stretch here yet. Choose another area or clear filters.'):
+     L('未找到匹配动作。可换个关键词或清除筛选。','No matches. Try another term or clear filters.')):
+   time===1?L('先轻松活动，再按舒适幅度做准备动作。','Start with easy movement, then prepare within a comfortable range.'):
+   time===2?L('先逐渐放慢，拉到微紧即可，疼痛时停止。','Cool down first. Stretch gently and stop if painful.'):
+   L('选部位，再选练前热身或练后拉伸。','Choose an area and a workout phase.')
+ const heading=(time?T(title)+' · ':'')+eCount(list.length)+(suggestion?' · '+dur(suggestion):'')
+ const names=suggestion?'<div class="moveNames">'+list.map(e=>T(e.name)).join(' → ')+'</div>':''
+ $('.matchSummary').innerHTML='<div><strong>'+heading+'</strong>'+names+'<p>'+hint+'</p></div>'+
+    (suggestion?btn('previewSet',L('查看跟练','Preview'),'primary'):'')+
+    (time||group!=='all'||kind!=='all'||query?btn('showAll',L('清除筛选','Clear filters'),'link'):'')
+ $('#cards').innerHTML=list.map(e=>'<article class="panel">'+btn('single:'+e.id,fig(e)+'<div class="cardText"><b>'+T(e.name)+'</b><small>'+e.name[1-en]+'</small><div>'+T(kinds[e.kind])+' · '+dose(e)+' · '+T(e.equip)+'</div></div>','cardBtn')+heart(e)+'</article>').join('')
  thumbs()
+}
+function previewSet(){
+ if(!suggestion)return
+ const moveRows=list=>'<ol class="moveGuide">'+list.map(id=>{
+   const e=book[id]
+   return '<li><div><b>'+T(e.name)+'</b> · '+dose(e)+'</div><small>'+T(e.equip)+' · '+T(e.purpose)+'</small></li>'
+ }).join('')+'</ol>'
+ const rows=suggestion.stages?suggestion.stages.map(p=>'<h3>'+T(p.name)+'</h3>'+moveRows(p.list)).join(''):moveRows(suggestion.list)
+ modal('guide',T(suggestion.name),'<p class="kit">'+academy.needs(suggestion.list)+'</p>'+rows+'<p class="note">'+
+    L('载入会替换当前跟练队列，不改自定义课程、收藏和已完成记录。','Loading replaces your active queue. Your saved routine, favorites and history stay intact.')+'</p>'+
+    '<div class="sticky">'+btn('useSet',L('载入跟练','Load routine')+' · '+dur(suggestion),'primary wide')+'</div>')
 }
 let regions={}
 for(const e of all)for(const [id,zh,an,cz,ce] of e.muscles){if(!regions[id])regions[id]={name:[zh,an],ex:[]};regions[id].ex.push([e,cz,ce])}
@@ -3177,8 +3920,18 @@ function syncChoices(){
  document.querySelectorAll('.chips button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('on'))))
 }
 function map(){
- let z=regions[zone]
- $('main').innerHTML='<div class="titleRow"><h1>'+T(pages.user)+'</h1>'+btn('trackType:system',ico('book',18)+L('身体系统','Body systems'),'outline')+'</div><div class="maps"><section class="panel anatomy"><h2 class="subhead">'+L('点选肌群，查找对应动作','Select a region to find exercises')+'</h2><div id="atlas">'+atlas([zone],zone)+'</div><div class="labels">'+L('<span>正面</span><span>背面</span>','<span>Front</span><span>Back</span>')+'</div>'+note()+'</section><section><div class="chips">'+Object.entries(regions).map(([id,{name}])=>btn('zone:'+id,T(name),zone===id?'on':'')).join('')+'</div><div class="panel detail"><h2>'+T(z.name)+'</h2><small>'+z.name[1-en]+'</small>'+z.ex.map(([e,zh,eng])=>btn('single:'+e.id,fig(e)+'<div><b>'+T(e.name)+'</b><p>'+[zh,eng][en]+'</p></div>'+ico('home',24),'match')).join('')+'</div></section></div>'
+ const z=regions[zone],options=Object.entries(regions)
+ const chips=['abs','lats','traps','heart','serratus'].map(id=>btn('zone:'+id,T(regions[id].name),zone===id?'on':'')).join('')
+ const selector='<select id="zones" aria-label="'+L('选择身体部位','Select a region')+'">'+
+   options.map(([id,item])=>'<option value="'+id+'"'+(zone===id?' selected':'')+'>'+T(item.name)+'</option>').join('')+'</select>'
+ const matches=z.ex.map(([e,zh,eng])=>btn('single:'+e.id,fig(e)+'<div><b>'+T(e.name)+'</b><p>'+[zh,eng][en]+'</p></div>'+ico('next',18),'match')).join('')
+ $('main').innerHTML='<div class="titleRow"><h1>'+T(pages.user)+'</h1>'+btn('trackType:system',ico('book',18)+L('身体系统','Body systems'),'outline')+'</div>'+
+  '<div class="maps"><section class="panel anatomy"><h2 class="subhead">'+L('点选肌群，查找对应动作','Select a region to find exercises')+'</h2>'+
+  '<div id="atlas">'+atlas([zone],zone)+'</div><div class="labels">'+L('<span>正面</span><span>背面</span>','<span>Front</span><span>Back</span>')+'</div></section>'+
+  '<section><div class="chips">'+chips+'</div><div class="panel detail"><div class="zoneTitle"><div><h2>'+T(z.name)+'</h2><small>'+z.name[1-en]+'</small></div>'+selector+'</div>'+
+  '<p class="zoneHelp">'+L('橙色标出所选部位，深层肌群为位置示意。','Orange marks the region. Deep structures are approximate.')+'</p>'+
+  '<h3>'+L('关联动作','Related moves')+' · '+z.ex.length+'</h3>'+matches+'</div>'+note()+'</section></div>'
+ $('#zones').onchange=ev=>{act('zone',ev.target.value);$('#zones').focus({preventScroll:true})}
  thumbs()
  syncChoices()
 }
@@ -3276,7 +4029,7 @@ function pause(){
 }
 function syncAnimation(resume=true){
  const shouldPaint=activeTool&&!document.hidden&&view==='home'&&!$('#modal').open&&
-   (run||(phase==='preview'&&autoDemo))
+   (run||loopDemo())
  if(shouldPaint&&frameId===null){
    if(resume)lastT=performance.now()
    frameId=requestAnimationFrame(frame)
@@ -3299,13 +4052,19 @@ window.addEventListener('leaveTool',leaveTool)
 window.addEventListener('activateTool',activateTool)
 window.addEventListener('pagehide',leaveTool)
 window.addEventListener('pageshow',ev=>{if(ev.persisted&&!window.frameElement?.hidden)activateTool()})
-function reset(){credited=0;ts=0;pre=0;phase='preview';demo=1.9;spent=0;skipFlag=false;sel=0;cam=angles[cur().id];lastT=performance.now();voiceLast='';token='';autoDemo=!matchMedia('(prefers-reduced-motion: reduce)').matches}
+function reset(){if(tab===3)tab=0;credited=0;ts=0;pre=0;phase='preview';demo=1.9;spent=0;skipFlag=false;sel=0;cam=angles[cur().id];lastT=performance.now();voiceLast='';token='';autoDemo=!matchMedia('(prefers-reduced-motion: reduce)').matches}
 function jump(i){if(i<0||i>=plan.list.length)return;pause();idx=i;if(study(cur()))full=false;reset();practice()}
 function loadPlan(p){close();pause();plan=p;idx=0;view='home';tab=0;complete.clear();elapsed=0;reset();render();window.scrollTo(0,0)}
-function changePage(next){if(view!==next){pause();view=next;full=false;document.body.classList.remove('fullscreen');if(next==='grid'){query='';area='all';kind='all'}render();window.scrollTo(0,0)}}
+function changePage(next){if(view!==next){pause();view=next;full=false;document.body.classList.remove('fullscreen');if(next==='grid'){query='';area='all';kind='all';stage=0}render();window.scrollTo(0,0)}}
 function toggle(){
  if(!activeTool||document.hidden)return
  if(run){pause();update();return}
+ if(tab===3){
+   tab=0
+   practice()
+   $('#play').focus({preventScroll:true})
+   window.scrollTo(0,0)
+ }
  if(phase==='preview'||phase==='done'){
    if(phase==='done'){complete.clear();idx=0;reset();elapsed=0;practice()}
    ts=0;phase='prep';pre=3;spent=0;skipFlag=false;voiceLast=''
@@ -3313,7 +4072,7 @@ function toggle(){
  run=true;lastT=performance.now();awake();update();draw();syncAnimation()
 }
 function state(){
- const e=cur(),pv=phase==='preview'
+ const e=cur(),pv=phase==='preview'||observing()
  const {rep,side,sw,part,f,cn:repCue,left}=timing.sample(e,pv?demo:ts,speed)
  let value=motionValue(e.id,e.mode,f,part),direction=''
  const cyclic=timing.cycles[e.id],cn=cyclic?Number(value>=.5):repCue
@@ -3341,24 +4100,41 @@ function resize(){
 }
 function draw(){
  const c=$('#model');if(!c||!c.width||!c.height)return
- const e=cur(),s=state();frog(c,e.id,s.value,s.side,cam)
+ const e=cur(),s=state()
+ // With reduced motion, retain the cue changes without moving between poses.
+ const keyPose=phase==='work'&&!s.pv&&!s.sw&&reducedMotion.matches
+ const pose=keyPose?(timing.cycles[e.id]?[.25,.75][s.cn]:timing.hold(e)?(s.f>=.9?0:1):[1,0][s.cn]):s.value
+ frog(c,e.id,pose,s.side,cam)
  const a=Math.round((cam+720)%360)
- $('#angleLabel').textContent= a===0?L('正面','Front'):a===90?L('侧面','Side'):a===180?L('背面','Back'):a===270?L('侧面','Side'):'3D'
+ const nearest=a<45||a>315?0:a>=135&&a<=225?180:73
+ $('#angleLabel').textContent=a===0?L('正面','Front'):a===180?L('背面','Back'):[73,90,270].includes(a)?L('侧面','Side'):'3D'
+ if(observing())for(const b of document.querySelectorAll('.viewpoints button')){
+  const selected=+b.dataset.action.split(':')[1]===nearest
+  if(b.getAttribute('aria-pressed')!==String(selected))b.setAttribute('aria-pressed',String(selected))
+ }
 }
 const put=(s,v)=>{let el=$(s);if(el&&el.innerHTML!==v)el.innerHTML=v}
 function update(){
  if(view!=='home')return
- const e=cur(),s=state(),prep=phase==='prep',preview=s.pv,tt=total(e),x=preview?0:ts
+ const e=cur(),s=state(),inspect=observing(),prep=phase==='prep'&&!inspect,preview=phase==='preview',tt=total(e),x=preview?0:ts
  highlight(s)
- let stateName=preview?L('动作预览','Preview'):phase==='done'?L('已结束','Finished'):!run?L('已暂停','Paused'):prep?L('准备中','Prepare'):s.sw?L('换边','Switch'):study(e)?L('示范中','Demo'):timing.timed(e)?clock(s.left):(s.rep+1)+' / '+e.reps+(e.id==='march'?L(' 步',' steps'):L(' 次',' reps'))
- let key=[idx,en,stateName,s.cue,s.direction,s.remaining,run,phase,s.rep,sound,full,preview&&autoDemo].join()
+ const count=study(e)?L('教学演示','Demo'):timing.timed(e)?clock(s.left):(s.rep+1)+' / '+e.reps+(e.id==='march'?L(' 步',' steps'):L(' 次',' reps'))
+ const stateName=inspect?(autoDemo?L('循环示范','Loop'):L('定格观察','Study')):preview?L('动作预览','Preview'):phase==='done'?L('已结束','Finished'):!run?L('已暂停','Paused'):prep?L('准备中','Prepare'):s.sw?L('换边','Switch'):count
+ let key=[idx,en,stateName,s.cue,s.direction,s.remaining,run,phase,s.rep,sound,full,s.pv&&autoDemo].join()
  if(token!==key){
    token=key
    $('#fit').setAttribute('aria-pressed',String(full))
    $('#audio').setAttribute('aria-pressed',String(Boolean(sound)))
-   put('#status','<b>'+pad(idx+1)+' <em>/ '+pad(plan.list.length)+'</em></b><span>'+stateName+'</span>'+(preview?btn('stopDemo',ico(autoDemo?'pause':'play',14),'demoBtn',autoDemo?L('暂停预览','Pause preview'):L('继续预览','Resume preview')):''))
-   put('#play',ico(run?'pause':'play',21)+(run?L('暂停','Pause'):preview?study(e)?L('看示范','Watch'):idx?L('从此练','Start here'):L('开始跟练','Start'):phase==='done'?L('再练一轮','Replay'):L('继续','Resume')))
-   put('#cue',prep||s.sw?'<span>'+T(e.name)+'</span>':(s.direction?'<strong>'+s.direction+'</strong>':'')+ico('wind',19)+'<span>'+s.cue+'</span>')
+   put('#status','<b>'+pad(idx+1)+' <em>/ '+pad(plan.list.length)+'</em></b><span>'+stateName+'</span>'+(s.pv?btn('stopDemo',ico(autoDemo?'pause':'play',14),'demoBtn',autoDemo?L('暂停预览','Pause preview'):L('继续预览','Resume preview')):''))
+   const resume=inspect?L(study(e)?'继续示范 ':'继续跟练 ','Resume ')+clock(x):L('继续','Resume')
+   put('#play',ico(run?'pause':'play',21)+(run?L('暂停','Pause'):preview?study(e)?L('看示范','Watch'):idx?L('从此练','Start here'):L('开始跟练','Start'):phase==='done'?L('再练一轮','Replay'):resume))
+   if(inspect&&$('.swapDemo'))put('.swapDemo',ico('rotate',16)+s.direction+' · '+L('换侧','Swap'))
+   if(inspect)put('.practiceState',phase==='done'?L('已结束','Finished'):preview?L('仅示范 · 不计时','Preview only'):L('跟练已暂停 · 进度保留','Paused · time saved'))
+   const instruction=(s.direction?'<strong>'+s.direction+'</strong>':'')+ico('wind',19)+'<span>'+s.cue+'</span>'
+   const next=book[plan.list[idx+1]]
+   const cue=prep||s.sw?'<span>'+T(e.name)+'</span>':instruction
+   put('#cue',!full?cue:'<b>'+(prep||s.sw?stateName:T(e.name)+' · '+count)+'</b><div>'+cue+'</div>'+
+     (next?'<small>'+L('下一个 · ','Next · ')+T(next.name)+'</small>':''))
    put('#big',prep||s.sw?'<div><b>'+s.remaining+'</b><span>'+(s.sw?s.cue:pre>3?L('休息','Rest'):L('准备','Ready'))+'</span>'+btn('skip',L('跳过','Skip'),'glass')+'</div>':'')
    $('#big').classList.toggle('visible',prep||s.sw)
    if(run&&sound&&(!timing.cycles[e.id]||prep||voiceLast!==idx+'-cycle')&&(e.id!=='march'||prep||s.rep%3===0&&s.cn===0)){
@@ -3413,11 +4189,11 @@ function frame(now){
        ts=next
        if(ts>=end)finishSet()
      }
-   }else if(phase==='preview'&&autoDemo&&!drag){
+   }else if(loopDemo()&&!drag){
      demo=(demo+Math.min(.22,dt))%(hasSwap(e)||e.mode==='alternate'?total(e):timing.period(e)/timing.rate(e,speed))
    }
-   if(now-lastFrame>=40&&(run||phase==='preview'&&autoDemo)){
-     lastFrame=now;update();if(phase!=='prep')draw()
+   if(now-lastFrame>=40&&(run||loopDemo())){
+     lastFrame=now;update();if(phase!=='prep'||observing())draw()
    }
  }
  // A completed set may have scheduled the next scene or opened a dialog.
@@ -3426,14 +4202,33 @@ function frame(now){
 function syncFocusMode(){
  document.body.classList.toggle('fullscreen',full)
  $('#player').classList.toggle('full',full)
+ $('#track').disabled=observing()
+ if($('.observation'))$('.observation').inert=full
+ if(full)$('.deck').prepend($('#cue'))
+ else $('.scene').append($('#cue'))
  for(const el of document.querySelectorAll('header,main>.titleRow,#lesson,#queue,main>footer'))el.inert=full
  const fit=$('#fit'),label=full?L('退出专注','Exit focus'):L('专注模式','Focus mode')
  fit.innerHTML=ico(full?'small':'fit')+(full?'<span>'+label+'</span>':'')
  fit.title=label;fit.setAttribute('aria-label',label)
 }
 function focusMode(){
- full=!full;syncFocusMode();token='';resize();update()
+ full=!full;syncFocusMode();token='';resize();update();syncAnimation()
  $('#fit').focus({preventScroll:true})
+}
+function confirmRestart(fromStudy){
+ pause()
+ update()
+ if(phase==='work'&&ts>0){
+  const body=L('仅重新开始「'+T(cur().name)+'」，当前 '+clock(ts)+' 进度将清零。已完成的动作和历史记录不变。','Restart “'+T(cur().name)+'” at zero and discard the current '+clock(ts)+'. Completed moves and history will stay intact.')
+  modal('restart',L('从头练当前动作？','Restart this exercise?'),'<p>'+body+'</p><div class="restartChoices">'+
+    btn('close',L('保留原进度','Keep progress'),'outline')+btn('confirmRestart:'+(fromStudy?1:0),L('确认重练','Restart'),'primary')+'</div>')
+ }else restartMove(fromStudy)
+}
+function restartMove(start){
+ close()
+ jump(idx)
+ if(start)toggle()
+ $('#play').focus({preventScroll:true})
 }
 function rotateCam(){let views=[angles[cur().id],0,90,180,270];cam=views[(views.indexOf(cam)+1)%views.length];draw()}
 function act(a,v){
@@ -3442,10 +4237,16 @@ function act(a,v){
  case 'page':if(view==='learn'&&v==='learn'){academy.resetLesson();academy.learnPage();window.scrollTo(0,0)}else changePage(v);break
  case 'lang':en=Number(v);db.en=en;save();stopvoice();token='';render();break
  case 'fav':stars=stars.includes(v)?stars.filter(id=>id!==v):stars.concat(v);db.stars=stars;save();if(view==='home')lesson();else results();break
- case 'tab':tab=+v;lesson();break
+ case 'observe':observePhase();break
+ case 'tab':
+   if(v==='3'){observePhase();break}
+   if(tab===3){tab=+v;autoDemo=false;practice();window.scrollTo(0,0)}
+   else{tab=+v;lesson()}
+   break
  case 'muscle':sel=+v;tab=1;lesson();break
  case 'detailMuscle':sel=+v;lesson();detail();break
  case 'angle':rotateCam();break
+ case 'view':cam=+v;draw();break
  case 'full':focusMode();break
  case 'play':toggle();break
  case 'stopDemo':autoDemo=!autoDemo;token='';update();draw();syncAnimation();break
@@ -3459,8 +4260,13 @@ function act(a,v){
  }
  case 'prev':jump(idx-1);break
  case 'next':jump(idx+1);break
- case 'choose':jump(+v);break
- case 'reset':jump(idx);break
+ case 'choose':
+   if(+v!==idx)jump(+v)
+   else {window.scrollTo(0,0);$('#play').focus({preventScroll:true})}
+   break
+ case 'reset':confirmRestart(false);break
+ case 'restart':confirmRestart(true);break
+ case 'confirmRestart':restartMove(v==='1');break
  case 'skip':if(phase==='prep'){phase='work';pre=0}else if(state().sw)ts=secs(cur())/timing.rate(cur(),speed)/2+5;update();draw();break
  case 'plans':pick();break
  case 'catalog':close();changePage('courses');break
@@ -3480,20 +4286,27 @@ function act(a,v){
  }
  case 'adopt':if(draft.length){db.custom=[...draft];save();loadPlan({name:['我的课程','My routine'],list:db.custom})}break
  case 'single':
-   if(view==='learn'){
+   if(view==='courses'||view==='learn'||view==='user'||(view==='grid'&&moveSearch().time)){
      const e=book[v]
      modal('peek',T(e.name),fig(e)+'<p>'+T(e.purpose)+'</p><p class="note">'+T(e.equip)+' · '+dose(e)+'</p><p>'+T(e.avoid)+'</p><p class="note">'+
-       L('进入单项练习会替换当前队列。关闭此页可继续阅读或返回原课堂。','Opening a single exercise replaces the queue. Close to keep your current class.')+'</p>'+
+       L('进入单项练习会替换当前队列。关闭此页可继续查看或返回原课堂。','Opening a single exercise replaces the queue. Close to keep your current class.')+'</p>'+
        btn('replace:'+v,L('进入单项演示','Open exercise'),'primary wide'))
      thumbs($('#modal'))
    }else loadPlan({name:['单项练习','Single exercise'],list:[v]})
    break
  case 'replace':loadPlan({name:['单项练习','Single exercise'],list:[v]});break
- case 'filter':area=v;library();break
- case 'zone':if(regions[v]){zone=v;map()}break
+ case 'stage':case 'filter':case 'showAll':setMoveFilter(a,v);break
+ case 'areaPlan':suggestion=academy.selectedRoutine(+v);previewSet();break
+ case 'fullPlan':suggestion=academy.fullRoutine();previewSet();break
+ case 'areaTeach':academy.teach();break
+ case 'previewSet':previewSet();break
+ case 'useSet':if(suggestion)loadPlan(suggestion);break
+ case 'findMoves':close();changePage('grid');break
+ case 'zone':if(regions[v]){zone=v;map();window.scrollTo(0,0)}break
+ case 'inspectZone':zone=v;autoDemo=false;changePage('user');break
  case 'studyPhase':phasePreview(v);break
  case 'swapDemo':phasePreview(state().cn,true);break
- case 'repeatDemo':pause();reset();autoDemo=true;update();draw();syncAnimation();break
+ case 'repeatDemo':pause();autoDemo=true;update();draw();syncAnimation();window.scrollTo(0,0);break
  case 'detail':detail();break
  case 'help':help();break
  case 'close':close();break
@@ -3524,7 +4337,7 @@ document.addEventListener('click',ev=>{
  const restore=document.activeElement===b
  act(a,v)
  // Rebuilding a selection, dialogue or toolbar must not drop keyboard focus.
- if(restore&&!b.isConnected){
+ if(restore&&!b.isConnected&&a!=='observe'&&!(a==='tab'&&v==='3')){
    const root=$('#modal').open?$('#modal'):document
    const next=[...root.querySelectorAll('[data-action]')].find(el=>el.dataset.action===b.dataset.action&&!el.disabled)
    const fallback=$('#modal').open?$('#modal button'):a==='page'?$('nav .active'):$('#play')||$('nav .active')
@@ -3542,7 +4355,7 @@ document.addEventListener('visibilitychange',()=>{
 document.addEventListener('keydown',ev=>{
  if($('#modal').open||view!=='home')return
  if(ev.key==='Escape'&&full){focusMode();return}
- if(ev.target.matches('input,textarea,button'))return
+ if(ev.target.matches('input,textarea,button,select'))return
  if(ev.code==='Space'){ev.preventDefault();toggle()}
  
 })

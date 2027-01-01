@@ -192,7 +192,7 @@ article details[open]>summary{margin-bottom:12px}
 
 .people{margin:0}
 .people>div{padding:.85em 0;border-top:1px solid #d9d0c1}
-.people dt{font-weight:bold;color:#17493f}
+.people dt{font-weight:bold;color:var(--teal,#17493f)}
 .people dt small{margin-left:1em;font-weight:400;font-size:.76em}
 .people dd{margin:.25em 0 0;line-height:1.8}
 .period{border-top:1px solid #d9d0c1;margin-top:1em;font-size:.94em}
@@ -210,7 +210,9 @@ article .unit figcaption{padding:.65em .25em 0;line-height:1.65;font-size:.88em}
 .jumpbar button:nth-child(2){background:#184940;color:white;flex:1.36}
 .jumpbar button:last-child{background:#fffcf5;color:#9a4028}
 
-.noteref{color:#14635c;font-size:.82em;vertical-align:.28em;text-decoration:underline;text-underline-offset:3px;padding:.3em .1em}
+.noteref{display:inline-block;min-width:24px;min-height:24px;text-align:center;color:#14635c;font-size:.82em;vertical-align:.16em;text-decoration:underline;text-underline-offset:3px;padding:0 .1em}
+.title-note{min-width:38px;min-height:34px;line-height:32px;border:1px solid currentColor;border-radius:6px;text-decoration:none;margin-inline:.2em;vertical-align:middle}
+.title-note::after{content:" 注";font:600 13px sans-serif}
 
 dialog.notebox[open]{display:flex;flex-direction:column;padding:0;width:min(90vw,35rem);height:auto;max-height:75vh;max-height:75dvh;inset:0;margin:auto;border:0;border-radius:14px;background:#fffaf0;color:#25221e;text-align:left;overflow:hidden}
 
@@ -234,8 +236,15 @@ nav a,nav select,nav button,.resume button,dialog button,.line a,#year{min-heigh
 .resume button{flex-shrink:0}
 :focus-visible{outline:3px solid #267764;outline-offset:3px}
 img[data-id]{height:auto}
-#results .line{margin-bottom:8px}
-#results .note{padding-bottom:8px}
+#results .search-hit{max-width:760px;margin:12px auto;padding:12px 16px;border:1px solid var(--rule,#ded7c9);border-radius:8px;background:var(--panel,#fffdf8);overflow-wrap:anywhere}
+#results .search-hit:has(.returned-hit){background:var(--raised,#e0efea);box-shadow:inset 0 0 0 2px var(--teal,#216358)}
+#results .result-title{display:block;font-size:1.04em;font-weight:bold;color:var(--teal,#17493f);text-decoration:none}
+#results .note{margin:3px 0;line-height:1.7}
+#results .note a{display:block;color:inherit;text-decoration:none}
+#results .note small{display:block;color:var(--copper,#835232);margin-top:6px}
+#results .first-hit{display:inline-flex;align-items:center;min-height:38px;font:600 14px sans-serif;color:var(--teal,#17493f);text-underline-offset:4px}
+#results a:hover,#results a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+#results .result-intro{display:block;line-height:1.65}
 @media(max-width:400px){
   .resume{flex-wrap:wrap;gap:6px}
   .jumpbar button{font-size:13px}
@@ -275,7 +284,7 @@ nav :focus-visible{outline-offset:-3px}
   #vol{font-size:14px}
   .vol-choice{max-width:min(25%,128px)}
   header>div{padding-block:30px 22px}
-  .entry{margin-block:0 4px}
+  .entry{margin-block:0 4px;text-wrap:balance}
   .entry+h3{margin-top:12px}
   .books{gap:11px}
   .books .card{padding:12px 15px}
@@ -295,6 +304,11 @@ nav :focus-visible{outline-offset:-3px}
 @media(max-width:349px){
   nav>div{padding-inline:3px}
   #settings,#font{font-size:13px}
+}
+@media(min-width:310px) and (max-width:370px){
+  .reading nav>div{display:grid;grid-template-columns:1fr 48px repeat(6,1fr)}
+  .reading nav>div>*{min-width:0;max-width:none}
+  .reading #short-vol{gap:4px}
 }
 @media(max-height:360px){
   header>div{padding-block:12px}
@@ -328,6 +342,28 @@ article .raw p{line-height:var(--leading,2)}
 #appearance label:has(:focus-visible){outline:3px solid #267764;outline-offset:2px}
 #appearance footer{display:flex;gap:9px;margin:12px 0 0}
 #appearance button{flex:1}
+#reset-status{font:14px/1.7 sans-serif}
+#hitbar:not([hidden]){max-width:960px;margin:auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;padding:5px 12px;border-top:1px solid var(--rule,#d4cbb5)}
+#hitbar button,#hitbar select{font-size:14px;min-height:38px;padding:4px 8px}
+#hitbar button:disabled{opacity:.52;cursor:default}
+#hit-index{flex:1;min-width:0;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+#hit-stats{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;white-space:nowrap}
+#hit-stats b{max-width:min(25vw,125px);color:var(--teal,#17493f);overflow:hidden;text-overflow:ellipsis}
+html:has(#hitbar:not([hidden])){scroll-padding-top:132px}
+#results a.returned-hit:focus-visible{outline:2px solid var(--copper,#994e28);outline-offset:3px;border-radius:3px}
+.raw mark{color:#492a16;background:#ffda7d;border-bottom:2px solid #99532c}
+.raw .mark:has(mark){padding:0;border-left:0;background:transparent;box-shadow:-4px 0 #bc8052}
+@media(max-width:670px){
+ #hitbar:not([hidden]){gap:3px;padding:4px 6px}
+ #hitbar button,#hitbar select{font-size:13px;padding-inline:5px;min-height:36px}
+ #hit-stats{flex-basis:100%;text-align:center;line-height:1.45}
+}
+@media(max-height:420px){
+ #appearance footer{position:sticky;bottom:-12px;margin-bottom:-12px;background:var(--panel,#fffaf1);padding:6px 0}
+ #appearance{scroll-padding-bottom:56px}
+ #hitbar:not([hidden]){padding-block:2px}
+ #hitbar button,#hitbar select{min-height:32px;padding-block:2px}
+}
 #storage-note{font:14px/1.7 sans-serif;margin:14px 0}
 @media(max-height:360px){
   #appearance form{padding:12px}
@@ -340,7 +376,7 @@ article .raw p{line-height:var(--leading,2)}
 }
 
 @media screen {
-  :root[data-theme="night"]{color-scheme:dark;--paper:#162622;--panel:#203730;--raised:#263f37;--ink:#f0e9d8;--sub:#cdc7b7;--teal:#a4ddca;--copper:#ffb691;--rule:#4b665b}
+  :root[data-theme="night"]{color-scheme:dark;--paper:#162622;--panel:#203730;--raised:#263f37;--ink:#f0e9d8;--sub:#cdc7b7;--teal:#a3e0d0;--copper:#ffb691;--rule:#4b665b}
   [data-theme="night"] body{background:var(--paper);color:var(--ink)}
   [data-theme="night"] :is(header,nav,.opening,details,aside,.notebox,#appearance,figure,.ev,.unit blockquote){background:var(--panel);color:var(--ink)}
   [data-theme="night"] :is(.card,.resume,.now,.notebox>div,article details>summary,button,input,select,.vol-choice){background:var(--raised);border-color:var(--rule);color:var(--ink)}
@@ -351,6 +387,8 @@ article .raw p{line-height:var(--leading,2)}
   [data-theme="night"] #short-vol{color:var(--copper)}
   [data-theme="night"] :is(.reading #up,nav a[aria-current],#font[aria-pressed=true],.jumpbar button:nth-child(2),#appearance label:has(:checked),#appearance button[value=close]){color:var(--paper);background:var(--teal);border-color:var(--teal)}
   [data-theme="night"] :is(mark,.raw .mark,.raw p:target){background:#604226;color:#fff3d2}
+  [data-theme="night"] .raw .mark:has(mark){background:transparent;color:var(--ink)}
+  [data-theme="night"] .raw mark{background:#ffda7d;color:#492a16}
   [data-theme="night"] :is(#appearance label,.line,.people>div,.parallel,.links,.reg,nav){border-color:var(--rule)}
   [data-theme="night"] .reading nav:after{background:var(--copper)}
   [data-theme="night"] #bodytext,[data-theme="night"] .unit blockquote details{background:none}
@@ -392,6 +430,13 @@ article .raw p{line-height:var(--leading,2)}
       <button id="settings" aria-haspopup="dialog" aria-controls="appearance" title="阅读排版">排版</button>
       <button id="up" aria-label="返回篇首" title="返回篇首">↑</button>
     </div>
+    <section id="hitbar" aria-label="本篇检索结果" hidden>
+      <button id="back-hits">‹ 返回结果</button>
+      <button id="hit-prev">上一段</button>
+      <select id="hit-index" aria-label="跳到命中段落"></select>
+      <button id="hit-next">下一段</button>
+      <small id="hit-stats" role="status"></small>
+    </section>
   </nav>
   <main><p role="status">正在载入目录…</p></main>
   <noscript>请使用支持 JavaScript 的浏览器打开完整文件。</noscript>
@@ -421,6 +466,7 @@ article .raw p{line-height:var(--leading,2)}
         <label><input type="radio" name="spacing" value="loose">宽松</label>
       </fieldset>
       <p class="quiet" id="storage-note">本机保留排版和最近一篇的阅读位置。可在书架清除进度。</p>
+      <div id="reset-status" role="status"></div>
       <footer>
         <button type="reset">重置排版</button>
         <button value="close">完成</button>
@@ -519,7 +565,7 @@ function register() {
   return out;
 }
 function home() {
-  return '<p class="entry">' + go('proof', '校读记录　·　篇目、异文与史料索引 →') + '</p>' + '<h3>按卷阅读</h3>' + '<div class="books">' + vs.map(v => '<a class="card" href="#v' + v + '"><small>' + vn(v) + '　／　' + D.y[v] + '</small><b>' + D.n[v] + '</b><small>' + (v === 3 ? '31 篇 ＋ 1 份附录' : list(v).length + ' 篇') + '　→</small></a>').join('') + '</div><h3>怎样读这套书</h3><p>每页一篇。先看导读，再读原文，最后对照解读。点注号就地查看原注，关闭后接着读。篇首可直达解读，段号可返回原文。正文配图仅供对照。图源失效或画面不足以支持原图注的资料，已从文章移入待考图档。</p><p class="quiet">' + warning + '</p><footer>年表链接供核对事件和日期，解释性文字为编者判断。网络转录可能源自同一底本，不能互相证明真伪。底本为本地《毛泽东选集》一至七卷合集。分卷沿用合集编排。第三卷附录按正文顺序补入。题名中的注码和个别明显重字仅在目录中整理，展开底本可核对。外部出处需联网。下载完整离线版后可在本机阅读。' + '</footer>';
+  return '<p class="entry">' + go('proof', '校读记录 · 篇目、异文与史料索引\u00a0→') + '</p>' + '<h3>按卷阅读</h3>' + '<div class="books">' + vs.map(v => '<a class="card" href="#v' + v + '"><small>' + vn(v) + '　／　' + D.y[v] + '</small><b>' + D.n[v] + '</b><small>' + (v === 3 ? '31 篇 ＋ 1 份附录' : list(v).length + ' 篇') + '　→</small></a>').join('') + '</div><h3>怎样读这套书</h3><p>每页一篇。先看导读，再读原文，最后对照解读。点注号就地查看原注，关闭后接着读。篇首可直达解读，段号可返回原文。正文配图仅供对照。图源失效或画面不足以支持原图注的资料，已从文章移入待考图档。</p><p class="quiet">' + warning + '</p><footer>年表链接供核对事件和日期，解释性文字为编者判断。网络转录可能源自同一底本，不能互相证明真伪。底本为本地《毛泽东选集》一至七卷合集。分卷沿用合集编排。第三卷附录按正文顺序补入。题名中的注码和个别明显重字仅在目录中整理，展开底本可核对。外部出处需联网。下载完整离线版后可在本机阅读。' + '</footer>';
 }
 function volume(v) {
   let body = '<small>' + vn(v) + '　·　' + D.y[v] + '</small><h2>' + D.n[v] + '</h2>' + (v >= 6 ? '<aside class="note">' + warning + '</aside>' : '');
@@ -535,7 +581,9 @@ function original(k) {
       last = 0;
     for (let [b, e, n, m] of a.marks[i] || []) {
       const mark = esc(p.slice(b, e));
-      u += esc(p.slice(last, b)) + '<a class="noteref" aria-haspopup="dialog" href="#a' + k + '-' + (n < 0 ? z : n) + '" onclick="showNote(event,' + k + ',' + i + ',' + b + ')">' + mark + '</a>';
+      const title = mark === '*';
+      const label = title ? '查看题注' : '查看原注 ' + mark;
+      u += esc(p.slice(last, b)) + '<a class="noteref' + (title ? ' title-note' : '') + '" aria-label="' + label + '" aria-haspopup="dialog" href="#a' + k + '-' + (n < 0 ? z : n) + '" onclick="showNote(event,' + k + ',' + i + ',' + b + ')">' + mark + '</a>';
       last = e;
     }
     return '<p id="p' + i + '">' + u + esc(p.slice(last)) + '</p>';
@@ -740,6 +788,119 @@ function calendar() {
   sel.onchange();
 }
 let year = 0;
+// Keep the query and the selected link in this tab only. Returning from an
+// article can happen via hash traversal or a reader control.
+let query = '', selection = null;
+// Only keep passage choices in this tab, for the current search term. The
+// article's normal reading position and the edition data stay independent.
+const passageChoices = new Map();
+function rememberResult(link) {
+  if (link.classList.contains('first-hit')) passageChoices.delete(C[link.dataset.passage]);
+  selection = {hash: link.hash, passage:link.dataset.passage, query, offset: link.getBoundingClientRect().top};
+}
+function restoreResult() {
+  if (!selection || query !== selection.query) return;
+  const link = selection.passage ? $('#results .note a[data-passage="' + selection.passage + '"]') :
+    Array.from($('#results').querySelectorAll('a')).find(a => a.hash === selection.hash);
+  if (!link) return;
+  const rect = link.getBoundingClientRect();
+  const top = $('nav').offsetHeight + 8;
+  const offset = Math.max(top, Math.min(selection.offset, innerHeight - rect.height - 8));
+  window.scrollBy(0, rect.top - offset);
+  focusReader(link);
+  link.classList.add('returned-hit');
+}
+
+// Use the same literal and Chinese numeral matches for snippets and passage
+// navigation. Offsets always refer to the unchanged original string.
+function matchesFor(term) {
+  const numerals = term.replace(/[0-9]/g, x => '〇一二三四五六七八九'[x]);
+  const normalize = numerals.includes('〇');
+  return (text, start = 0) => {
+    const direct = text.indexOf(term, start);
+    if (direct === start || (!normalize && term === numerals)) return direct;
+    const translated = (normalize ? text.replace(/[○零O]/g, '〇') : text).indexOf(numerals, start);
+    return direct < 0 ? translated : translated < 0 ? direct : Math.min(direct, translated);
+  };
+}
+
+function highlightParagraph(paragraph, positions, size) {
+  // Split text nodes only. A query may cross a footnote or begin inside it.
+  const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  let base = 0;
+  for (const node of nodes) {
+    const text = node.data, fragment = document.createDocumentFragment();
+    let cursor = 0;
+    for (const index of positions) {
+      if (index + size <= base) continue;
+      if (index >= base + text.length) break;
+      const from = Math.max(0, index - base);
+      const to = Math.min(text.length, index - base + size);
+      const mark = document.createElement('mark');
+      mark.textContent = text.slice(from, to);
+      fragment.append(text.slice(cursor, from), mark);
+      cursor = to;
+    }
+    if (cursor) {
+      fragment.append(text.slice(cursor));
+      node.replaceWith(fragment);
+    }
+    base += text.length;
+  }
+}
+
+function showPassages(article, paragraph) {
+  const find = matchesFor(query), rows = [];
+  const sections = [{name:'正文', count:0, total:0}, {name:'原注', count:0, total:0}];
+  article.raw.forEach((text, i) => {
+    const positions = [];
+    for (let at = find(text); at >= 0; at = find(text, at + query.length)) positions.push(at);
+    if (!positions.length) return;
+    const section = sections[i < article.cut ? 0 : 1];
+    section.count++;
+    section.total += positions.length;
+    const element = $('#p' + i);
+    highlightParagraph(element, positions, query.length);
+    const number = i < article.cut ? i + 1 : i - article.cut + 1;
+    const snippet = text.slice(Math.max(0, positions[0] - 5), positions[0] + 12);
+    rows.push({i, element, label: section.name + '第 ' + number + ' 段　' + snippet});
+  });
+  const first = rows.findIndex(row => row.i === paragraph);
+  if (first < 0) return false;
+  const picker = $('#hit-index'), prev = $('#hit-prev'), next = $('#hit-next');
+  $('#hitbar').hidden = false;
+  const title = document.createElement('b');
+  title.textContent = article.t;
+  title.title = article.t;
+  $('#hit-stats').replaceChildren(title, sections.map(s => s.name + ' ' + s.count + ' 段 ' + s.total + ' 次').join(' · '));
+  picker.replaceChildren(...rows.map((row, i) => new Option((i + 1) + ' / ' + rows.length + '　' + row.label, i)));
+  function jump(index) {
+    const row = rows[index];
+    if (!row) return;
+    if (index) passageChoices.set(article, index);
+    else passageChoices.delete(article);
+    picker.selectedIndex = index;
+    prev.disabled = index === 0;
+    next.disabled = index === rows.length - 1;
+    noteJump(row.i);
+    const word = row.element.querySelector('mark');
+    const y = word.getBoundingClientRect().top;
+    const top = $('nav').getBoundingClientRect().bottom;
+    if (y < top || y > innerHeight - 40) window.scrollBy(0, y - (top + innerHeight) / 2);
+    progress.followWord(word);
+  }
+  prev.onclick = () => jump(picker.selectedIndex - 1);
+  next.onclick = () => jump(picker.selectedIndex + 1);
+  picker.onchange = () => jump(picker.selectedIndex);
+  $('#back-hits').onclick = () => navigate('search');
+  // Browser Back/Forward can reopen the original hash after the user moved
+  // within this article. An explicit restart above still takes priority.
+  jump(passageChoices.get(article) ?? first);
+  return true;
+}
+
 function fullsearch() {
   M.innerHTML = '<h2>全书检索</h2><input type="search" id="q" placeholder="例：重庆谈判、白求恩、庐山会议"><p class="quiet">匹配题名、导读、原文和注释。年份也可输入阿拉伯数字。点击原文命中段落即可定位。</p><div id="results"></div>';
   let box = $('#q'),
@@ -747,18 +908,17 @@ function fullsearch() {
   box.value = query;
   box.setAttribute('aria-label', '全书检索')
   let tick = async () => {
+    if (query !== box.value.trim()) {
+      selection = null;
+      passageChoices.clear();
+    }
     query = box.value.trim();
-    let q = query.replace(/[0-9]/g, x => '〇一二三四五六七八九'[x]),
-      hits = [],
-      mark = t => {
-        let i = t.indexOf(query);
-        if (i < 0) i = t.replace(/[○零O]/g, '〇').indexOf(q);
-        return i;
-      },
-      snippet = t => {
-        let i = mark(t);
-        return (i > 24 ? '…' : '') + esc(t.slice(Math.max(0, i - 24), i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length, i + q.length + 48)) + '…';
-      };
+    const hits = [], mark = matchesFor(query);
+    function snippet(t) {
+      const i = mark(t), end = i + query.length;
+      return (i > 24 ? '…' : '') + esc(t.slice(Math.max(0, i - 24), i)) +
+        '<mark>' + esc(t.slice(i, end)) + '</mark>' + esc(t.slice(end, end + 48)) + (end + 48 < t.length ? '…' : '');
+    }
     if (!query) {
       $('#results').innerHTML = '<small>可输入正文中记得的半句话。</small>';
       return;
@@ -775,17 +935,30 @@ function fullsearch() {
     }
     if ($('#q') !== box || submitted !== box.value.trim()) return;
     for (let k of keys) {
-      let a = C[k],
-        intro = [a.t, a.d, a.p, ...(a.essay || []), ...(a.brief || []), ...(a.guide || []), ...(a.extra || []), a.trailTitle || "", ...(G[a.g]?.pars || []), ...(a.bio || []).flat(), a.index || ''].find(t => mark(t) >= 0),
-        j = a.raw.findIndex(t => mark(t) >= 0);
-      if (intro || j >= 0) {
-        let out = line(k);
-        if (intro) out += '<small>' + snippet(intro) + '</small>';
-        if (j >= 0) out += '<p class="note"><a href="#a' + k + '-' + j + '">原文定位　' + snippet(a.raw[j]) + '</a></p>';
-        hits.push([mark(a.t) >= 0 ? 0 : j >= 0 ? 1 : 2, out]);
+      const a = C[k];
+      const intro = [a.t, a.d, a.p, ...(a.essay || []), ...(a.brief || []), ...(a.guide || []), ...(a.extra || []),
+        a.trailTitle || '', ...(G[a.g]?.pars || []), ...(a.bio || []).flat(), a.index || ''].find(t => mark(t) >= 0);
+      const passages = [];
+      a.raw.forEach((t, i) => { if (mark(t) >= 0) passages.push(i); });
+      if (intro || passages.length) {
+        hits.push({rank: mark(a.t) >= 0 ? 0 : passages.length ? 1 : 2, k, intro, passages});
       }
     }
-    $('#results').innerHTML = '<small role="status">' + hits.length + (hits.length ? ' 条 · 标题命中优先' : ' 条 · 请换一个关键词试试') + '</small>' + hits.sort((a, b) => a[0] - b[0]).map(x => x[1]).join('');
+    let position = 0;
+    const list = hits.sort((a, b) => a.rank - b.rank).map(({k, intro, passages}) => {
+      const a = C[k], choice = passageChoices.get(a) || 0, current = passages[choice];
+      const meta = (passages.length ? '定位 ' + (++position) : '题名或导读') + '　·　' + vn(a.v) + '　·　' + esc(a.d);
+      const title = '<a class="result-title" href="#a' + k + '">' + esc(a.t) + '</a>';
+      const lead = intro ? '<small class="result-intro">' + snippet(intro) + '</small>' : '';
+      const action = choice ? '继续第 ' + (choice + 1) + ' 个命中段 · 共 ' : '原文定位 · ';
+      const excerpt = passages.length ? '<p class="note"><a data-passage="' + k + '" href="#a' + k + '-' + current + '">' + snippet(a.raw[current]) +
+        '<small>' + action + passages.length + ' 段 →</small></a></p>' : '';
+      const restart = choice ? '<a class="first-hit" data-passage="' + k + '" href="#a' + k + '-' + passages[0] + '">从首个命中段开始</a>' : '';
+      return '<div class="search-hit"><small>' + meta + '</small>' + title + excerpt + restart + lead + '</div>';
+    });
+    $('#results').innerHTML = '<small role="status">' + hits.length +
+      (hits.length ? ' 篇 · 标题命中优先' : ' 条 · 请换一个关键词试试') + '</small>' + list.join('');
+    restoreResult();
   };
   box.oninput = () => {
     clearTimeout(timer);
@@ -794,9 +967,8 @@ function fullsearch() {
     }, 180);
   };
   tick();
-  box.focus();
+  if (!selection) box.focus({preventScroll:true});
 }
-let query = '';
 function atlas() {
   let w = '<h2>图录与地图</h2><p>图录按收录卷归类，同一幅图只列一次。地图依原制图者的图例与年代解读。图源包含转载，摄影日期与版权归属以馆藏记录为准。</p>';
   let seen = new Set();
@@ -834,11 +1006,13 @@ const progress = (() => {
   const resumable = 'junfoot:maoxuan:v1:session'
   let current = '', last = null, blocks = [], details = []
   let frame = 0, timer = 0, suspended = false, restoring = false
+  let selectedWord = null, selectedY = 0
   let width = innerWidth, height = innerHeight
   let disposed = false, temporary = false
   const note = $('#storage-note')
   const settings = $('#appearance')
   const form = settings.querySelector('form')
+  const feedback = $('#reset-status')
   const preferredNight = matchMedia('(prefers-color-scheme: dark)')
   function limitedStorage() {
     temporary = true
@@ -897,23 +1071,28 @@ const progress = (() => {
   preferredNight.addEventListener('change', applyTheme)
   $('#settings').onclick = () => {
     capture()
+    feedback.textContent = ''
     settings.showModal()
     form.querySelector('input:checked').focus({preventScroll:true})
     settings.scrollTop = 0
   }
   form.onchange = () => {
+    feedback.textContent = ''
     applyAppearance()
     store(appearanceKey, Object.fromEntries(new FormData(form)))
     restore()
   }
-  form.onreset = () => {
+  form.onreset = event => {
+    // Some engines run microtasks before the browser applies the form defaults.
+    // Apply all groups explicitly so the visible choices and article agree.
+    event.preventDefault()
+    for (const input of form.querySelectorAll('input[checked]')) input.checked = true
     setFont(false)
+    applyAppearance()
     store(sizeKey, null)
     store(appearanceKey, null)
-    queueMicrotask(() => {
-      applyAppearance()
-      restore()
-    })
+    feedback.textContent = '已恢复默认排版和常规字号。'
+    restore()
   }
   settings.onclose = () => {
     $('#settings').focus({preventScroll:true})
@@ -933,6 +1112,14 @@ const progress = (() => {
     if (current && last?.key === current) store(key, last)
   }
 
+  // A selected search hit can sit far from the viewport centre in a long
+  // paragraph. Keep the word only in memory, until the reader scrolls away.
+  function followWord(word) {
+    selectedWord = word
+    selectedY = scrollY
+    capture()
+  }
+
   function capture() {
     // Chrome can report scrollY=0 with the previous viewport dimensions as
     // soon as the shell hides this iframe. Never save that transient offset.
@@ -941,8 +1128,10 @@ const progress = (() => {
         width !== innerWidth || height !== innerHeight || document.querySelector('dialog[open]')) return
 
     updateMeter()
-    const y = innerHeight / 2
-    const hit = document.elementFromPoint(innerWidth / 2, y)
+    if (Math.abs(scrollY - selectedY) > 2 || !selectedWord?.isConnected) selectedWord = null
+    const line = selectedWord?.getClientRects()[0]
+    const y = line ? line.top + line.height / 2 : innerHeight / 2
+    const hit = line ? selectedWord : document.elementFromPoint(innerWidth / 2, y)
     let index = blocks.indexOf(hit?.closest('p,h2,h3,h4,figure,dt,dd,summary'))
     // The center can be whitespace between paragraphs; find the next visible block.
     if (index === -1) index = blocks.findIndex(el => el.getBoundingClientRect().bottom >= y)
@@ -972,7 +1161,14 @@ const progress = (() => {
       height = innerHeight
       const candidate = last.id && document.getElementById(last.id)
       const el = candidate && blocks.includes(candidate) ? candidate : blocks[last.index]
-      if (last.bottom) window.scrollTo(0, document.documentElement.scrollHeight)
+      const line = selectedWord?.getClientRects()[0]
+      if (line) {
+        const top = document.querySelector('nav').getBoundingClientRect().bottom
+        if (line.top < top || line.bottom > innerHeight)
+          window.scrollBy(0, line.top + line.height / 2 - (top + innerHeight) / 2)
+        selectedY = scrollY
+      }
+      else if (last.bottom) window.scrollTo(0, document.documentElement.scrollHeight)
       else if (last.top || !el) window.scrollTo(0, 0)
       else {
         const box = el.getBoundingClientRect()
@@ -991,6 +1187,7 @@ const progress = (() => {
     cancelAnimationFrame(frame)
     restoring = false
     current = ''
+    selectedWord = null
     session('')
     blocks = []
     details = []
@@ -1074,7 +1271,7 @@ const progress = (() => {
     cancelAnimationFrame(frame)
   })
   document.addEventListener('visibilitychange', () => document.hidden ? flush() : restore())
-  return { detach, attach, addResume, reloadKey }
+  return { detach, attach, addResume, reloadKey, followWord }
 })()
 </script>
   <script>'use strict'
@@ -1121,6 +1318,9 @@ async function render() {
   if (!C) return
   const run = ++generation
   progress.detach()
+  $('#hitbar').hidden = true
+  $('#hit-index').replaceChildren()
+  $('#hit-prev').onclick = $('#hit-next').onclick = $('#hit-index').onchange = null
   const hash = location.hash.slice(1) || 'home'
   const [, id, paragraph] = /^a(\d+)(?:-(\d+))?$/.exec(hash) || []
   const item = id && C[id]
@@ -1159,7 +1359,10 @@ async function render() {
     fill()
     window.scrollTo(0, 0)
     if (item) {
-      if (paragraph != null && C[id].raw[+paragraph] && !continueHere) noteJump(+paragraph)
+      if (paragraph != null && C[id].raw[+paragraph] && !continueHere) {
+        const fromSearch = query && selection?.hash === location.hash && selection.query === query
+        if (!fromSearch || !showPassages(C[id], +paragraph)) noteJump(+paragraph)
+      }
       else if (!continueHere && document.activeElement === document.body) focusReader($('article h2'))
       progress.attach(id, continueHere)
     }
@@ -1183,6 +1386,7 @@ function localLink(event) {
   if (!link) return
   if (window === parent && (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0)) return
   event.preventDefault()
+  if (link.closest('#results')) rememberResult(link)
   navigate(link.getAttribute('href').slice(1), !!link.dataset.resume)
 }
 document.addEventListener('click', localLink)

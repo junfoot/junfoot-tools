@@ -12,7 +12,8 @@ window.addEventListener('error', event => {
   <meta name="theme-color" content="#0c1015">
   <title>音迹调音器 · 口琴压音与通用调音</title>
   <style>* { box-sizing: border-box }
-html { color-scheme: dark }
+html { color-scheme: dark; scroll-padding-bottom:70px }
+[hidden] { display:none !important }
 body {
   margin: 0;
   background: #0c1015;
@@ -23,7 +24,15 @@ body {
 }
 main { width: min(740px,94%); margin: 24px auto }
 header, .row, footer, h1 { display: flex; align-items: center; justify-content: space-between; gap: 10px }
-header { position:relative; margin-bottom: 18px; flex-wrap: wrap }
+header { margin-bottom:18px; flex-wrap:wrap; gap:6px }
+#calibration { display:flex; align-items:center; gap:6px }
+#defaultRef { color:#79f4ce; background:none; border:0; padding-inline:4px; font-size:14px }
+#refTip { width:100%; background:#ffe1a3; color:#36271a; border-radius:8px; padding:6px 10px; font-size:14px }
+#custom { background:#16212e; color:#f2f5fa; max-width:min(94%,400px); border:1px solid #425565; border-radius:18px; padding:20px }
+#custom::backdrop { background:#02070dc9 }
+#custom h2 { font-size:19px; margin:0 }
+#custom p { line-height:1.7; font-size:15px; color:#dce6ec }
+#useCustom, .warn #lock:enabled { background:#ffdc9e; color:#291d0c; font-weight:700 }
 h1 { font-size: 22px; margin: 0 }
 small, footer, p, label { color: #a8b6c6; font-size: 13px }
 button, select, input {
@@ -46,7 +55,22 @@ button[aria-pressed="true"] { color: #79f4ce; background: #23443f; font-weight: 
 nav button[aria-pressed="true"]::before { content:"✓"; margin-right:6px }
 article { margin: 16px 0; border-radius: 22px; background: linear-gradient(145deg,#18222d,#111820); padding: 20px; border: 1px solid #293441 }
 #opts, #info, footer { flex-wrap: wrap }
-#opts[hidden] { display: none }
+#standard { font-size:14px; text-align:right }
+#feedback { display:flex; align-items:center; gap:12px; background:#193331; border-radius:12px; padding:10px 14px; margin-block:8px }
+#feedback > div { flex:1; min-width:0 }
+#feedback.warn { background:#35291f }
+#signal { color:#79f4ce }
+#signal:empty { display:none }
+.warn #signal, .outside #delta { color:#ffc77c }
+#lock { flex:none; min-width:116px; color:#96ffdf; background:#12423b; border-color:#50897f }
+#lock:disabled { opacity:.7 }
+#feedback #hint { text-align:left; min-height:0; margin:0; text-wrap:balance }
+#info { justify-content:center; gap:4px 12px }
+#face #note, #face #freq { display:inline-block }
+#freq { margin-left:6px }
+#base { color:#cfe0f3 }
+#trace { border-radius:12px; background:#0c151f; padding:8px }
+body:is([data-signal="mic"],[data-signal="pending"]) { padding-bottom:calc(64px + env(safe-area-inset-bottom)) }
 #opts select { padding: 6px; font-size: 16px }
 #face { text-align: center; margin: 15px auto; width:100% }
 #note { display: block; font-size: clamp(68px,12vw,94px); line-height: 1.18; letter-spacing: -3px }
@@ -64,15 +88,18 @@ summary { cursor: pointer; min-height: 44px }
 [data-signal="demo"] #status::before, [data-signal="pending"] #status::before { background:#fad786 }
 #start[aria-pressed="true"], #quickStop { background:#ffc6b9; color:#4a1912; font-weight:bold }
 #quickStop { position:fixed; bottom:max(12px,env(safe-area-inset-bottom)); right:max(14px,env(safe-area-inset-right)); z-index:4; box-shadow:0 2px 14px #0007; padding-inline:24px }
-#refTip { position:fixed; bottom:max(8px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:max-content; max-width:92%; pointer-events:none; background:#ffe1a3; border-radius:8px; padding:8px 12px; color:#36271a; z-index:3; font-size:14px }
 input[aria-invalid="true"] { border-color:#ffe1a3 }
 #trace { min-width:0; margin:12px 0 10px }
 #trace .row { color:#ccdae6; font-size:14px; margin:0 0 6px }
-#meter { display:flex; align-items:center; justify-content:center; gap:10px; color:#b1c2d3; font-size:12px; margin-top:10px }
-#meter i { position:relative; width:min(200px,65%); background:linear-gradient(to right,#45596b 45%,#64d7b4 45% 55%,#45596b 55%); height:3px; border-radius:4px }
-#meter i::before { content:''; position:absolute; width:2px; height:13px; top:-5px; background:#b5ffed; left:50% }
-#meter.reading i::after { content:''; position:absolute; transform:translateX(-50%); left:var(--pitch); top:-4px; width:11px; height:11px; border-radius:50%; background:#8cf6db; box-shadow:0 0 0 3px #204644 }
-#actions { margin-top:8px }
+#meter { margin:18px 17px 0; padding-bottom:22px; color:#c2d4e6; font-size:12px }
+#meter i { display:block; position:relative; background:#405467; height:6px; border-radius:4px }
+#meter i::before { content:''; position:absolute; width:2px; height:16px; top:-5px; background:#d3fff1; left:var(--zero) }
+#meter.reading i::after { content:''; position:absolute; transform:translateX(-50%); left:var(--pitch); top:-5px; width:16px; height:16px; border-radius:50%; background:#8cf6db; box-shadow:0 0 0 4px #79f4ce30 }
+#face.outside #meter.reading i::after { background:#ffc77c; box-shadow:0 0 0 4px #ffbe7230 }
+#marks { position:relative }
+#marks span { position:absolute; top:6px; transform:translateX(-50%) }
+/* Controls precede changing readouts and hints. Never overlay a second action. */
+#actions { margin-bottom:10px }
 #hint { color:#c4d4df }
 button, summary { touch-action:manipulation }
 @media (min-width: 820px) and (min-height: 481px) {
@@ -80,15 +107,16 @@ button, summary { touch-action:manipulation }
   header { margin-bottom:clamp(10px,2.2vh,28px) }
   nav { max-width:460px; margin:0 auto }
   article { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0,1.3fr); align-items:center; gap:12px 32px; padding:clamp(16px,2vw,32px) }
-  #opts, #actions, #hint { grid-column:1 / -1 }
+  #opts, #actions, #feedback { grid-column:1 / -1 }
   #opts { justify-content:center; gap:16px }
+  #feedback { margin:0; padding:14px 22px }
   #opts select, #lock { min-width:124px }
-  #face { grid-column:1; grid-row:2; margin:4px auto }
-  #info { grid-column:1; grid-row:3; justify-content:center }
-  #trace { grid-column:2; grid-row:2 / 4; background:#0a131c80; border:1px solid #293745; border-radius:16px; padding:16px 16px 8px; margin:6px 0 }
+  #face { grid-column:1; grid-row:3; margin:4px auto }
+  #info { grid-column:1; grid-row:4; justify-content:center }
+  #trace { grid-column:2; grid-row:3 / 5; background:#0a131c80; border:1px solid #293745; border-radius:16px; padding:16px 16px 8px; margin:6px 0 }
   #graph { height:clamp(142px,24vh,270px) }
   #note { font-size:clamp(60px,10vh,100px) }
-  #actions { width:min(620px,100%); margin:6px auto 0; gap:12px }
+  #actions { width:min(620px,100%); margin:0 auto; gap:12px }
   #actions button { min-height:48px; padding-inline:24px }
   #hint { font-size:15px; margin:0 }
   footer { font-size:14px }
@@ -105,14 +133,18 @@ button, summary { touch-action:manipulation }
 }
 @media (max-width: 370px) {
   h1 small { display: none }
-  #opts select { padding-inline: 3px }
+  #opts select { padding-inline:3px; font-size:14px }
+  #calibration { gap:2px }
+  #defaultRef { font-size:13px }
+  #ref { width:62px }
+  #standard { font-size:12px }
+  #base, #status { font-size:12px }
 }
 @media (max-height: 770px) and (max-width:819px), (max-height: 560px) {
   main { margin: 6px auto }
   header { margin: 0 }
   nav { padding: 2px }
   article { margin: 6px 0; padding: 10px }
-  #actions { position: sticky; bottom: max(6px,env(safe-area-inset-bottom)); background: #111820; border-radius: 11px }
   #hint { margin-top: 6px }
   #face { margin-block: 2px }
   #note { font-size: 48px }
@@ -120,28 +152,74 @@ button, summary { touch-action:manipulation }
   canvas { height: 128px }
   #trace { margin:4px auto }
   #trace .row { display:none }
-  #meter { margin-top:2px }
-  #actions { margin-top:2px }
+  #meter { margin-top:10px }
+  #feedback { margin-block:6px; padding:8px; gap:6px }
+  #signal { font-size:14px }
+  #trace { padding:4px 8px }
+  #actions { margin-bottom:6px }
 }
-@media (max-height: 480px) and (min-width: 500px) {
-  main { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 6px }
-  nav { min-width: 0 }
-  article, footer, details { grid-column: 1 / -1 }
-  article { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(275px, 2.1fr); margin: 0; gap: 6px 12px; align-items: center }
-  #opts, #info, #actions { grid-column: 2; gap: 4px }
-  #opts { grid-row: 1 }
-  #info { grid-row: 2 }
-  #actions { grid-row: 3; position: static }
-  #face { grid-row: 1 / 4; grid-column: 1; min-width: 0 }
-  #trace, #hint { grid-column: 1 / -1 }
-  #trace { grid-row: 5; width:100% }
-  #hint { grid-row: 4; margin: 0 }
-  #note { font-size: 46px }
-  #delta { font-size: 20px }
+@media (max-width:700px) {
+  #standard { max-width:46% }
+  #lock { min-width:98px; padding-inline:6px }
+  #actions { gap:4px }
+  #actions button { padding-inline:6px }
 }
-@media (max-height: 480px) and (max-width: 700px) {
-  h1 small { display: none }
-  button, #opts select { padding-inline: 5px }
+@media (max-width:819px) and (min-height:481px) {
+  #face { margin:8px auto }
+  #trace { margin:10px 0 0 }
+  #feedback { min-height:82px }
+}
+@media (max-width:819px) and (min-height:551px) and (max-height:770px) {
+  #graph { height:clamp(88px,100vh - 488px,148px) }
+}
+@media (max-width:819px) and (min-height:690px) {
+  #trace .row { display:flex }
+}
+@media (max-width:499px) and (max-height:550px) {
+  #note { font-size:38px }
+  #trace { margin-block:4px 0 }
+  main { margin:2px auto }
+  article { padding:5px 8px; margin:4px 0 }
+  #face { display:grid; margin-block:2px; grid-template-columns:35% 1fr; align-items:center }
+  #face #freq { grid-column:1; margin:0; font-size:14px }
+  #delta { grid-row:1 / 3; grid-column:2; font-size:19px; text-wrap:balance }
+  #meter { grid-column:1 / -1 }
+  #graph { height:clamp(88px,100vh - 401px,128px) }
+  #feedback { margin-block:4px; padding:5px 6px; min-height:66px }
+  #feedback #hint { line-height:1.4 }
+}
+/* In landscape the reading is on the left, actions stay above the warning. */
+@media (max-height:480px) and (min-width:500px) {
+  main { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:4px; width:96%; margin:2px auto }
+  header { gap:4px }
+  #calibration { gap:2px }
+  #refTip { font-size:12px; padding:3px 6px }
+  nav { min-width:0; align-self:start }
+  article, footer, details { grid-column:1 / -1 }
+  article { display:grid; grid-template-columns:minmax(152px,1fr) minmax(280px,1.85fr); padding:6px; margin:0; gap:4px 12px }
+  #actions, #opts, #feedback { grid-column:2; gap:4px; margin:0 }
+  #actions { grid-row:1; align-self:start }
+  #opts { grid-row:2; align-self:start; flex-wrap:nowrap }
+  #standard { font-size:12px }
+  #feedback { grid-row:3; padding:6px; min-height:68px }
+  #feedback #hint { line-height:1.4 }
+  #info { grid-column:1; grid-row:3; align-self:center }
+  #info small { font-size:12px }
+  #face { grid-row:1 / 3; grid-column:1; min-width:0; margin:0; align-self:center }
+  #face #freq { font-size:14px }
+  #note { font-size:clamp(30px,5.8vw,42px) }
+  #delta { font-size:clamp(15px,2.85vw,21px); text-wrap:balance }
+  #trace { grid-row:4; grid-column:1 / -1; width:100% }
+}
+@media (max-height:480px) and (max-width:700px) {
+  h1 small { display:none }
+  button, #opts select { padding-inline:5px }
+}
+@media (max-height:480px) and (max-width:560px) {
+  h1 svg { display:none }
+  #ref { width:60px }
+  #defaultRef { font-size:12px }
+  nav button { font-size:13px }
 }
 </style>
 <meta name="description" content="练习口琴压音或通用单音调音，查看音名、频率与音分曲线。可先试用无录音演示。">
@@ -163,7 +241,7 @@ button, summary { touch-action:manipulation }
       <svg aria-hidden="true" width="32" height="34" viewBox="0 0 32 34"><path stroke="#79f4ce" stroke-linecap="round" stroke-width="4" d="M3 15v5M10 8v18M17 3v28M24 10v14M31 15v4"/></svg>
       音迹 <small>PITCHLINE</small>
     </h1>
-    <label>A4 <input id="ref" aria-label="A4 基准频率（赫兹）" aria-describedby="refTip" type="number" inputmode="numeric" min="415" max="466" value="440" required> Hz</label>
+    <div id="calibration"><label>A4 <input id="ref" aria-label="A4 基准频率（赫兹）" aria-describedby="refTip" type="number" inputmode="numeric" min="415" max="466" value="440" required> Hz</label><button id="defaultRef">恢复 440</button></div>
     <span id="refTip" role="status" hidden></span>
   </header>
   <nav aria-label="调音模式">
@@ -171,31 +249,34 @@ button, summary { touch-action:manipulation }
     <button id="auto" aria-pressed="false">通用调音</button>
   </nav>
   <article>
+    <div class="row" id="actions">
+      <button id="start" aria-pressed="false" aria-describedby="privacy">开启麦克风</button>
+      <button id="demo" aria-pressed="false">看示范</button>
+      <button id="clear">重置原音</button>
+    </div>
     <div class="row" id="opts">
       <select aria-label="口琴调性" id="key"></select>
       <select aria-label="孔位" id="hole"></select>
-      <button id="lock" disabled>记住原音</button>
+      <strong id="standard"></strong>
     </div>
     <div id="face">
       <b id="note">—</b>
       <div id="freq">— Hz</div>
       <div id="delta">— 音分</div>
-      <div id="meter" aria-hidden="true"><span>低</span><i></i><span>高</span></div>
+      <div id="meter" aria-hidden="true"><i></i><div id="marks"></div></div>
     </div>
     <div class="row" id="info">
       <small id="base"></small>
       <small id="status" role="status">麦克风已关闭</small>
     </div>
+    <div id="feedback">
+      <div><strong id="signal"></strong><p id="hint"></p></div>
+      <button id="lock" disabled>记住原音</button>
+    </div>
     <div id="trace">
       <div class="row"><strong>音高轨迹</strong><small>最近 8 秒 · 音分</small></div>
       <canvas id="graph" role="img" aria-label="最近八秒的音分偏差曲线，当前偏差见读数"></canvas>
     </div>
-    <div class="row" id="actions">
-      <button id="start" aria-pressed="false" aria-describedby="privacy">开启麦克风</button>
-      <button id="demo" aria-pressed="false">看示范</button>
-      <button id="clear">重置</button>
-    </div>
-    <p id="hint"></p>
   </article>
   <footer>
     <span id="privacy">音频仅在本机分析，不保存录音</span>
@@ -204,11 +285,21 @@ button, summary { touch-action:manipulation }
   <details>
     <summary>如何读图和练习？</summary>
     <p>口琴使用标准 Richter 排列。先选琴调和孔位，轻轻发出干净的单音，稳定后点「记住原音」。绿线向下代表音高下降，每 100 音分是一个半音。压低后再放松，尝试让曲线回到 0。断线表示没有检测到可靠音高，不能据此判断堵气原因。重置可恢复标准音。</p>
+    <p>标准孔音由琴调、孔位和 A4 决定。稳定读数偏离标准超过 50 音分时，请先核对调性、孔位和是否正在压音。确需使用不同的基准，可确认自定义原音。记住后，读数与轨迹以该原音为零点，竖虚线标记新基准。橙色边线表示超量程。切换模式各自保留轨迹，更换琴调、孔位或校准会重置相应基准。</p>
     <p>通用模式适合吉他、钢琴、人声等单音，显示与最近音名的偏差。负值偏低，正值偏高。曲线按各自最近的音计算，换音会跳变。请关闭伴奏，避免和弦及环境噪声。示范仅模拟读数。A4 基准支持 415 至 466 Hz 的整数，单音检测目标范围约 45 至 3600 Hz。</p>
     <p>麦克风须主动开启。离开工具、网页转入后台或设备中断会停止监听，返回后请重新开启。若内嵌页面无法使用麦克风，请在系统浏览器打开并允许麦克风访问，或下载独立调音器用电脑 Chrome / Edge 打开。</p>
   </details>
 </main>
 <button id="quickStop" hidden>停止监听</button>
+<dialog id="custom" aria-labelledby="customTitle" aria-describedby="difference">
+  <h2 id="customTitle">用这个音作为练习零点？</h2>
+  <p id="difference"></p>
+  <p>请先核对调性、孔位和吹吸方向。只在有意使用其他基准时确认，标准孔音不会改变。</p>
+  <div class="row">
+    <button id="cancelLock" autofocus>取消</button>
+    <button id="useCustom">确认自定义原音</button>
+  </div>
+</dialog>
 <script>'use strict'
 
 // Keep the same Richter positions and signed key shifts as the original menu.
@@ -363,13 +454,22 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Pitchline
   let a4 = 440, bend = true, locked = 0
   let mode = '', started = 0, last = 0, raf = 0
   let session = null, downloadURL = null
-  const history = [], recent = []
+  const traces = {bend:[], auto:[]}, recent = []
+  let history = traces.bend, zeroTime = 0, proposed = 0
+  const warningCents = 50
+  const standard = () => hz(60 + Number($('key').value) + hole()[1], a4)
+  const describe = f => note(nearest(f, a4)) + ' · ' + f.toFixed(1) + ' Hz'
+  const floor = () => bend ? -100 * hole()[2] : -50
+  const position = value => (value - floor()) / (50 - floor()) * 100 + '%'
+  const stable = () => recent.length >= 5 && Math.max(...recent) / Math.min(...recent) <= 1.018
+  const mean = () => recent.reduce((a,b) => a+b,0) / recent.length
+  const mismatch = f => Math.abs(cents(f,standard())) > warningCents
   let refTimer
   function showRefTip(text) {
     clearTimeout(refTimer)
     $('refTip').textContent = text
     $('refTip').hidden = !text
-    if (text && document.activeElement !== $('ref')) refTimer=setTimeout(()=>showRefTip(''),4000)
+    if (text && document.activeElement !== $('ref')) refTimer=setTimeout(()=>showRefTip(''),6000)
   }
   function reflectSession() {
     const active = !!session
@@ -380,7 +480,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Pitchline
     const bounds=$('start').getBoundingClientRect()
     $('quickStop').hidden=!active || (bounds.top>=0 && bounds.bottom<=innerHeight+1)
   }
-  const target = () => locked || hz(60 + Number($('key').value) + hole()[1], a4)
+  const target = () => locked || standard()
 
   // Built standalone pages contain only the small tuner document. Capture it before
   // populating selects or starting a session so no live settings enter a download.
@@ -399,32 +499,74 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Pitchline
   function hint(text) {
     if ($('hint').textContent !== text) $('hint').textContent = text
   }
-  function reset() {
-    locked = 0
-    recent.length = history.length = 0
-    started = performance.now()
-    $('opts').hidden = !bend
+  function configure() {
+    recent.length = 0
+    $('opts').hidden = $('lock').hidden = !bend
     $('auto').setAttribute('aria-pressed', String(!bend))
     $('bend').setAttribute('aria-pressed', String(bend))
+    $('clear').textContent = bend ? '重置原音' : '清除轨迹'
+    $('standard').textContent = '标准 ' + describe(standard())
+    $('meter').style.setProperty('--zero',position(0))
+    $('marks').replaceChildren()
+    for (let v = floor(); v <= 50; v += bend && v < 0 ? 100 : 50) {
+      const el = document.createElement('span')
+      el.textContent = signed(v)
+      el.style.left = position(v)
+      $('marks').append(el)
+    }
     if (mode === 'demo') hint(bend ? '模拟压低半音，再回到原音。' : '模拟单音在标准音附近波动。')
     else hint(bend ? '先轻轻' + (hole()[0] < 7 ? '吸' : '吹') + '响第 ' + hole()[0] + ' 孔，稳定后记住原音，再慢慢压低。' :
                      '一次只发一个音，靠近 0 音分时音准最接近目标。')
     read(0)
     draw()
   }
+  function reset(all = false) {
+    if (all || bend) {
+      locked = zeroTime = 0
+      traces.bend.length = 0
+    }
+    if (all || !bend) traces.auto.length = 0
+    started = performance.now()
+    configure()
+  }
+  function selectMode(next) {
+    if (bend === next) return
+    bend = next
+    history = bend ? traces.bend : traces.auto
+    // Don't draw a diagonal across time spent using another mode.
+    if (history.length) history.push([performance.now(),null])
+    configure()
+  }
+  function remember(f) {
+    locked = f
+    zeroTime = performance.now()
+    traces.bend.length = 0
+    read(recent.at(-1) || 0)
+    draw()
+  }
   function read(f) {
     const id = f ? nearest(f, a4) : 0
     const delta = f ? Math.round(cents(f, bend ? target() : hz(id, a4))) : null
+    const outside = f && (delta < floor() || delta > 50)
+    const ready = bend && mode === 'mic' && stable()
+    const warn = ready && mismatch(mean())
     $('note').textContent = f ? note(id) : '—'
     $('freq').textContent = (f ? f.toFixed(1) : '—') + ' Hz'
-    $('delta').textContent = (f ? signed(delta) : '—') + ' 音分'
+    $('delta').textContent = (f ? signed(delta) : '—') + ' 音分' +
+      (outside ? (delta > 0 ? ' ↑ 超量程' : ' ↓ 超量程') : '')
+    $('face').classList.toggle('outside',!!outside)
     $('meter').classList.toggle('reading',!!f)
-    $('meter').style.setProperty('--pitch',Math.max(0,Math.min(100,50+(delta||0)))+'%')
+    $('meter').style.setProperty('--pitch',position(Math.max(floor(),Math.min(50,delta || 0))))
     $('base').textContent = bend
-      ? (locked ? '已记住 ' : '标准 ') + note(nearest(target(), a4)) + ' · ' + target().toFixed(1) + ' Hz'
-      : f ? '目标 ' + note(id) + ' · ' + hz(id, a4).toFixed(1) + ' Hz' : '自动识别单音'
-    $('lock').disabled = !bend || mode !== 'mic' || recent.length < 5 ||
-      Math.max(...recent) / Math.min(...recent) > 1.018 || Math.abs(delta) > 100 * hole()[2] + 35
+      ? (locked ? (mismatch(locked) ? '自定义原音 ' : '已记住原音 ') + locked.toFixed(1) + ' Hz · 距标准 ' +
+        signed(Math.round(cents(locked,standard()))) + ' 音分' : '标准 ' + standard().toFixed(1) + ' Hz 为零点')
+      : f ? '目标 ' + describe(hz(id, a4)) : '自动识别单音'
+    $('feedback').classList.toggle('warn',warn && !locked)
+    $('signal').textContent = !bend || mode !== 'mic' || !f ? '' :
+      locked ? (mismatch(locked) ? '正在使用自定义原音' : '正在使用已记原音') :
+      !ready ? '等待稳定信号' : warn ? '信号稳定，偏离标准孔音' : '信号稳定，接近标准孔音'
+    $('lock').disabled = !ready
+    $('lock').textContent = warn ? '自定义原音…' : locked ? '重新记住原音' : '记住原音'
     return delta
   }
   function draw() {
@@ -437,7 +579,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Pitchline
     if (!ctx) return
     ctx.setTransform(d, 0, 0, d, 0, 0)
     ctx.clearRect(0, 0, w, h)
-    const low = bend ? -100 * hole()[2] - 25 : -55, high = bend ? 35 : 55
+    const low = floor(), high = 50
     const y = v => 12 + (high - v) / (high - low) * (h - 42), now = performance.now()
     ctx.font = '12px system-ui'
     ctx.fillStyle = '#90a5b9'
@@ -446,16 +588,29 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Pitchline
       ctx.fillRect(x, 8, .25, h-35)
       ctx.fillText(i === 4 ? '现在' : (i*2-8)+'s', x - (i === 4 ? 21 : 6), h-7)
     }
-    for (let v = bend ? 0 : 50; v >= low; v -= bend && hole()[2] > 1 ? 100 : bend ? 50 : 25) {
+    for (let v = 50; v >= low; v -= !bend ? 25 : v > 0 || low === -100 ? 50 : 100) {
       ctx.fillStyle = v === 0 ? '#83dfc4' : '#a0b0c1'
-      ctx.fillText(signed(v), 1, y(v)+4)
+      // On a short chart, lift only the +50 label to clear the zero label.
+      const labelY = bend && v === high ? Math.min(y(v)+4, y(0)-8) : y(v)+4
+      ctx.fillText(signed(v), 1, labelY)
       ctx.fillRect(40, y(v), w-43, v % 100 === 0 ? 1 : .35)
+    }
+    const xAt = time => w - 8 - (now - time) / 8000 * (w-51)
+    if (bend && zeroTime && now-zeroTime < 8000) {
+      ctx.fillStyle = '#baffea'
+      for (let dy = 9; dy < h-24; dy += 6) ctx.fillRect(xAt(zeroTime),dy,1,3)
     }
     ctx.beginPath()
     let pen = false
     for (const [time, value] of history) {
-      if (value == null || value < low || value > high) { pen = false; continue }
-      const x = w - 8 - (now - time) / 8000 * (w-51)
+      if (value == null || now - time > 8000) { pen = false; continue }
+      const x = xAt(time)
+      if (value < low || value > high) {
+        ctx.fillStyle = '#ffbe72'
+        ctx.fillRect(x-1, y(value < low ? low : high)-1, 3, 3)
+        pen = false
+        continue
+      }
       if (pen) ctx.lineTo(x, y(value))
       else ctx.moveTo(x, y(value))
       pen = true
@@ -465,10 +620,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Pitchline
     ctx.lineJoin = 'round'
     ctx.stroke()
     const value=history.at(-1)?.[1]
-    if(value!=null && value>=low && value<=high){
+    if(value!=null && now-history.at(-1)[0]<8000 && value>=low && value<=high){
       ctx.fillStyle='#baffea'
       ctx.beginPath()
-      ctx.arc(w-8,y(value),4,0,Math.PI*2)
+      ctx.arc(xAt(history.at(-1)[0]),y(value),4,0,Math.PI*2)
       ctx.fill()
     }
   }
@@ -482,6 +637,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Pitchline
       const t = (time - started)/1000
       f = bend ? target() * 2 ** (-(Math.sin(t*1.1)**2)/12) : a4 * 2 ** (Math.sin(t*2)*.025)
     } else {
+      // Some browsers don't emit "inactive" when the last track stops.
+      if (!session.stream.active) { session.lost(); return }
+      if (!session.track.muted) session.inputReady = true
+      else if (session.inputReady) { session.muted(); return }
       session.analyser.getFloatTimeDomainData(session.buf)
       f = session.estimate(session.buf)
     }
@@ -498,14 +657,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Pitchline
         hint(audible ? '检测到声音，音高不稳定。请减小背景声，只发一个音。' : '等待清晰单音…请靠近麦克风。')
       }
       else if (!bend) hint(Math.abs(delta) <= 5 ? '已接近目标音。' : delta > 0 ? '音偏高，请稍降。' : '音偏低，请稍升。')
-      else if (Math.abs(delta) > 100 * hole()[2] + 35) hint('音高超出图表范围，请检查调性、孔位或串音。')
+      else if (!locked && mismatch(f)) hint('核对琴调和孔位，放松压音后再试。')
+      else if (delta < floor() || delta > 50) hint('已超出图表范围，请核对琴调、孔位和原音。')
       else if (delta <= -15) hint('已低于基准 ' + -delta + ' 音分，试着保持，再慢慢放松。')
-      else hint(locked ? '已记住原音，保持气流，尝试慢慢压低。' : '稳定发出自然单音，点「记住原音」。')
+      else if (!stable()) hint('请保持自然单音，等待读数稳定。')
+      else hint(locked ? '保持气流，尝试慢慢压低。' : '确认孔位后，点「记住原音」。')
     }
     draw()
   }
 
   function stop(reason) {
+    if ($('custom').open) $('custom').close()
+    proposed = 0
     const active = session
     session = null
     mode = ''
@@ -520,7 +683,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Pitchline
     $('demo').textContent = '看示范'
     $('status').textContent = '麦克风已关闭'
     reflectSession()
-    reset()
+    reset(true)
     if (reason) hint(reason)
   }
   function run(next) {
@@ -563,28 +726,41 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Pitchline
       hint('无法开启麦克风。请用 HTTPS、localhost 或下载独立调音器。')
       return
     }
-    const Audio = window.AudioContext || window.webkitAudioContext
-    if (!navigator.mediaDevices?.getUserMedia || !Audio) {
-      hint(microphoneError({}))
-      return
-    }
     if (document.hidden || window.frameElement?.hidden) return
     let current
     try {
-      current = {ctx:new Audio()}
+      const Audio = window.AudioContext || window.webkitAudioContext
+      if (!navigator.mediaDevices?.getUserMedia || !Audio) {
+        hint(microphoneError({}))
+        return
+      }
+      const ctx = new Audio()
+      current = {ctx}
       session = current
       $('start').textContent = '取消申请'
       $('demo').disabled = true
       $('status').textContent = '等待授权'
       reflectSession()
       hint('请在浏览器提示中选择是否允许使用麦克风。')
-      const lost = () => {
+      current.lost = () => {
         if (session === current) stop('麦克风已断开或权限被撤销，请检查后重新开启。')
       }
+      current.muted = () => {
+        if (session === current) stop('麦克风输入已中断，请检查设备和系统静音设置后重新开启。')
+      }
+      // An interruption can happen while the permission prompt is still open.
+      // A new context may start suspended until its first resume completes.
+      let audioReady = ctx.state === 'running'
+      const checkAudio = () => {
+        if (session !== current) return
+        if (ctx.state === 'running') audioReady = true
+        else if (audioReady || ctx.state !== 'suspended') stop('音频已中断，请重新开启麦克风。')
+      }
+      ctx.addEventListener('statechange', checkAudio)
       // Start both operations within the gesture. Every acquired stream is either
       // adopted immediately or stopped, even when permission arrives after leaving.
       await Promise.all([
-        current.ctx.resume(),
+        ctx.resume().then(() => { audioReady = true; checkAudio() }),
         requestInput(event).then(stream => {
           if (session !== current) {
             stream.getTracks().forEach(track => track.stop())
@@ -592,17 +768,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Pitchline
           }
           current.stream = stream
           const tracks = stream.getAudioTracks()
-          if (!tracks.length || tracks.some(track => track.readyState === 'ended')) { lost(); return }
-          for (const track of tracks) track.addEventListener('ended', lost, {once:true})
+          if (!tracks.length || tracks.some(track => track.readyState === 'ended')) { current.lost(); return }
+          current.track = tracks[0]
+          current.inputReady = !current.track.muted
+          stream.addEventListener('inactive', current.lost, {once:true})
+          for (const track of tracks) {
+            track.addEventListener('ended', current.lost, {once:true})
+            track.addEventListener('mute', current.muted, {once:true})
+          }
         })
       ])
       if (session !== current) return
-      const {ctx,stream} = current
+      const {stream} = current
       if (document.hidden || window.frameElement?.hidden) { stop(); return }
-      const checkAudio = () => {
-        if (session === current && ctx.state !== 'running') stop('音频已中断，请重新开启麦克风。')
-      }
-      ctx.addEventListener('statechange', checkAudio)
       if (ctx.state !== 'running') { checkAudio(); return }
       const analyser = current.analyser = ctx.createAnalyser()
       analyser.fftSize = Pitchline.windowSize(ctx.sampleRate)
@@ -639,13 +817,24 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Pitchline
       if (!end) run('demo')
     }
     $('lock').onclick = () => {
-      if (!recent.length || $('lock').disabled) return
-      locked = recent.reduce((a,b) => a+b,0)/recent.length
-      history.length = 0
+      if ($('lock').disabled || !stable()) return
+      const value = mean()
+      if (!mismatch(value)) return remember(value)
+      proposed = value
+      $('difference').textContent = '标准孔音 ' + describe(standard()) + '，所选原音 ' +
+        describe(value) + '，相差 ' + signed(Math.round(cents(value,standard()))) + ' 音分。'
+      $('custom').showModal()
+      $('cancelLock').focus()
     }
-    $('auto').onclick = () => { bend = false; reset() }
-    $('bend').onclick = () => { bend = true; reset() }
-    $('clear').onclick = $('key').onchange = $('hole').onchange = reset
+    $('cancelLock').onclick = () => $('custom').close()
+    $('custom').onclose = () => { proposed = 0 }
+    $('useCustom').onclick = () => {
+      if (mode === 'mic' && proposed) remember(proposed)
+      $('custom').close()
+    }
+    $('auto').onclick = () => selectMode(false)
+    $('bend').onclick = () => selectMode(true)
+    $('clear').onclick = $('key').onchange = $('hole').onchange = () => reset()
     // Keep using the last committed A4 value while the input is being edited.
     const ref=$('ref')
     ref.oninput=()=>{
@@ -656,14 +845,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Pitchline
       if(e.key==='Escape') { ref.value=a4; showRefTip(''); ref.removeAttribute('aria-invalid') }
       if(e.key==='Enter') ref.blur()
     }
-    ref.onblur = () => {
-      const valid=ref.validity.valid
-      const next=valid?ref.valueAsNumber:440
-      ref.value=next
+    function commitRef(next) {
+      const invalid = next == null
+      if (!invalid && next !== a4) { a4 = next; reset(true) }
+      ref.value = a4
       ref.removeAttribute('aria-invalid')
-      showRefTip(valid?'':'基准超出范围或为空，已恢复为 440 Hz')
-      if(next!==a4){a4=next;reset()}
+      showRefTip(invalid ? '请输入 415–466 的整数，仍使用 '+a4+' Hz' : '')
     }
+    ref.onblur = () => commitRef(ref.validity.valid ? ref.valueAsNumber : null)
+    $('defaultRef').onclick = () => commitRef(440)
     $('save').addEventListener('click', prepareDownload)
     window.addEventListener('leaveTool', pause)
     window.addEventListener('pagehide', destroy)
